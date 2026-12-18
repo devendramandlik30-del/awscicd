@@ -1,23 +1,595 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>AWS CI/CD Demo</title>
-    <style>
-        body {
-            font-family: Arial;
-            text-align: center;
-            background: #eef4ff;
-            padding: 100px;
-        }
-        h1 {
-            color: blue;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Devendra Mandlik - DevOps Engineer Portfolio">
+<title>Devendra Mandlik | DevOps Engineer</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    scroll-behavior: smooth;
+}
+
+:root {
+    --blue: #2563eb;
+    --dark: #101827;
+    --text: #334155;
+    --light: #f5f7fb;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--light);
+    color: var(--text);
+    line-height: 1.6;
+}
+
+nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: white;
+    padding: 18px 8%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 10px #0000000c;
+}
+
+.logo {
+    font-size: 22px;
+    font-weight: bold;
+    color: var(--blue);
+}
+
+nav ul {
+    display: flex;
+    gap: 25px;
+    list-style: none;
+}
+
+nav a {
+    text-decoration: none;
+    color: #334155;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+nav a:hover {
+    color: var(--blue);
+}
+
+.hero {
+    background: var(--dark);
+    color: white;
+    min-height: 520px;
+    padding: 110px 10%;
+    display: flex;
+    align-items: center;
+}
+
+.hero-content {
+    max-width: 750px;
+}
+
+.tag {
+    color: #60a5fa;
+    font-weight: bold;
+    letter-spacing: 2px;
+    font-size: 13px;
+}
+
+.hero h1 {
+    font-size: clamp(38px, 6vw, 65px);
+    line-height: 1.15;
+    margin: 20px 0;
+}
+
+.hero h1 span {
+    color: #60a5fa;
+}
+
+.hero p {
+    color: #cbd5e1;
+    font-size: 18px;
+    max-width: 650px;
+    margin-bottom: 30px;
+}
+
+.btn {
+    display: inline-block;
+    padding: 12px 25px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: bold;
+    margin-right: 10px;
+    margin-bottom: 10px;
+}
+
+.primary {
+    background: var(--blue);
+    color: white;
+}
+
+.secondary {
+    border: 1px solid #94a3b8;
+    color: white;
+}
+
+section {
+    padding: 75px 10%;
+}
+
+.section-title {
+    text-align: center;
+    margin-bottom: 45px;
+}
+
+.section-title h2 {
+    font-size: 32px;
+    color: var(--dark);
+}
+
+.section-title p {
+    color: #64748b;
+    margin-top: 8px;
+}
+
+.about {
+    background: white;
+}
+
+.about-content {
+    max-width: 850px;
+    margin: auto;
+    text-align: center;
+    font-size: 17px;
+}
+
+.about-content p {
+    margin-bottom: 15px;
+}
+
+.skills-grid,
+.projects-grid,
+.cert-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    transition: 0.25s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px #00000010;
+    border-color: #93c5fd;
+}
+
+.card h3 {
+    color: var(--dark);
+    margin-bottom: 12px;
+}
+
+.card p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.skill-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.skill {
+    background: #dbeafe;
+    color: #1d4ed8;
+    padding: 8px 15px;
+    border-radius: 5px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.experience {
+    background: white;
+}
+
+.timeline {
+    max-width: 750px;
+    margin: auto;
+    border-left: 3px solid var(--blue);
+    padding-left: 25px;
+}
+
+.timeline-item {
+    margin-bottom: 30px;
+}
+
+.timeline-item h3 {
+    color: var(--dark);
+}
+
+.timeline-item small {
+    color: var(--blue);
+    font-weight: bold;
+}
+
+.project-link {
+    display: inline-block;
+    margin-top: 15px;
+    color: var(--blue);
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.project-link:hover {
+    text-decoration: underline;
+}
+
+.education-card {
+    max-width: 750px;
+    margin: auto;
+}
+
+.contact {
+    background: var(--dark);
+    color: white;
+    text-align: center;
+}
+
+.contact h2 {
+    font-size: 35px;
+    margin-bottom: 15px;
+}
+
+.contact p {
+    color: #cbd5e1;
+    margin-bottom: 25px;
+}
+
+.contact-links {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.contact-links a {
+    color: white;
+    text-decoration: none;
+    border: 1px solid #64748b;
+    padding: 12px 20px;
+    border-radius: 6px;
+}
+
+.contact-links a:hover {
+    background: var(--blue);
+    border-color: var(--blue);
+}
+
+footer {
+    background: #080e19;
+    text-align: center;
+    padding: 20px;
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+@media(max-width: 700px) {
+    nav {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    nav ul {
+        gap: 12px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    nav a {
+        font-size: 12px;
+    }
+
+    .hero {
+        padding: 80px 7%;
+        min-height: 450px;
+    }
+
+    section {
+        padding: 60px 7%;
+    }
+}
+</style>
 </head>
+
 <body>
-    <h1>Welcome to My Website!</h1>
-    <p>This website is hosted on AWS S3.</p>
-    <p>Deployment Version: V1</p>
-    <p>Powered by GitHub and AWS CodePipeline.</p>
+
+<!-- NAVIGATION -->
+<nav>
+    <div class="logo">DM.</div>
+    <ul>
+        <li><a href="#home">Home</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#experience">Experience</a></li>
+        <li><a href="#contact">Contact</a></li>
+    </ul>
+</nav>
+
+<!-- HERO -->
+<header class="hero" id="home">
+    <div class="hero-content">
+        <div class="tag">DEVOPS ENGINEER | CLOUD ENTHUSIAST</div>
+
+        <h1>
+            Hi, I'm <span>Devendra Mandlik</span>
+        </h1>
+
+        <p>
+            Electronics and Telecommunication Engineering student
+            passionate about DevOps, Cloud Computing, Automation
+            and building reliable technology solutions.
+        </p>
+
+        <a href="#projects" class="btn primary">Explore My Projects</a>
+        <a href="#contact" class="btn secondary">Contact Me</a>
+    </div>
+</header>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+    <div class="section-title">
+        <h2>About Me</h2>
+        <p>Get to know me</p>
+    </div>
+
+    <div class="about-content">
+        <p>
+            I'm Devendra Mandlik, an Electronics and
+            Telecommunication Engineering student at Bharati
+            Vidyapeeth's College of Engineering, Lavale.
+        </p>
+
+        <p>
+            I am interested in DevOps engineering, cloud
+            infrastructure, Linux administration, containerization
+            and automation.
+        </p>
+
+        <p>
+            I enjoy learning new technologies and developing
+            practical projects that solve real-world problems.
+            My goal is to build scalable, reliable and automated
+            infrastructure.
+        </p>
+    </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+    <div class="section-title">
+        <h2>Technical Skills</h2>
+        <p>Technologies and tools I work with</p>
+    </div>
+
+    <div class="skills-grid">
+
+        <div class="card">
+            <h3>Cloud Computing</h3>
+            <p>AWS, Oracle Cloud Infrastructure (OCI),
+            Cloud Infrastructure Fundamentals</p>
+        </div>
+
+        <div class="card">
+            <h3>DevOps Tools</h3>
+            <p>Docker, Git, GitHub, AWS CodePipeline,
+            CI/CD fundamentals</p>
+        </div>
+
+        <div class="card">
+            <h3>Operating Systems</h3>
+            <p>Linux, Ubuntu, Windows, Shell Scripting</p>
+        </div>
+
+        <div class="card">
+            <h3>Programming</h3>
+            <p>Python, HTML, CSS, JavaScript fundamentals</p>
+        </div>
+
+        <div class="card">
+            <h3>Monitoring & Automation</h3>
+            <p>Prometheus, Grafana, CloudWatch fundamentals,
+            Automation</p>
+        </div>
+
+        <div class="card">
+            <h3>Other Technologies</h3>
+            <p>Flask, OpenCV, YOLO, REST APIs</p>
+        </div>
+
+    </div>
+
+    <div class="skill-list">
+        <span class="skill">Linux</span>
+        <span class="skill">Docker</span>
+        <span class="skill">Git</span>
+        <span class="skill">GitHub</span>
+        <span class="skill">Python</span>
+        <span class="skill">AWS</span>
+        <span class="skill">OCI</span>
+        <span class="skill">CI/CD</span>
+        <span class="skill">Shell Scripting</span>
+    </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects" class="about">
+    <div class="section-title">
+        <h2>My Projects</h2>
+        <p>Some projects I have worked on</p>
+    </div>
+
+    <div class="projects-grid">
+
+        <div class="card">
+            <h3>AWS CI/CD Pipeline</h3>
+            <p>
+                Created an automated deployment workflow
+                connecting GitHub with AWS CodePipeline
+                and Amazon S3 to deploy static website updates.
+            </p>
+            <a class="project-link"
+               href="https://github.com/devendramandlik30-del"
+               target="_blank">View GitHub →</a>
+        </div>
+
+        <div class="card">
+            <h3>Autonomous Search and Rescue Robot</h3>
+            <p>
+                Developed software for an autonomous search
+                and rescue robot using Python, Flask,
+                YOLO, OpenCV and object tracking.
+            </p>
+            <a class="project-link"
+               href="https://github.com/devendramandlik30-del"
+               target="_blank">View GitHub →</a>
+        </div>
+
+        <div class="card">
+            <h3>PyCode Studio</h3>
+            <p>
+                Developed a browser-based Python coding
+                environment using React, Vite, Monaco Editor
+                and Pyodide.
+            </p>
+            <a class="project-link"
+               href="https://github.com/devendramandlik30-del/pycode-studio"
+               target="_blank">View GitHub →</a>
+        </div>
+
+        <div class="card">
+            <h3>AI Shorts Factory</h3>
+            <p>
+                Working on an automated short-video
+                generation workflow using AI, text-to-speech
+                and video processing tools.
+            </p>
+            <a class="project-link"
+               href="https://github.com/devendramandlik30-del"
+               target="_blank">View GitHub →</a>
+        </div>
+
+    </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section class="experience" id="experience">
+    <div class="section-title">
+        <h2>Experience</h2>
+        <p>Professional learning and experience</p>
+    </div>
+
+    <div class="timeline">
+
+        <div class="timeline-item">
+            <small>JANUARY 2026 – FEBRUARY 2026</small>
+            <h3>DevOps Intern</h3>
+            <p><strong>Technohacks Solutions Pvt. Ltd.</strong></p>
+            <p>
+                Worked on DevOps internship tasks involving
+                Docker containerization, Git and project workflows.
+            </p>
+        </div>
+
+    </div>
+</section>
+
+<!-- CERTIFICATIONS -->
+<section id="certifications">
+    <div class="section-title">
+        <h2>Certifications</h2>
+        <p>Professional certifications and learning</p>
+    </div>
+
+    <div class="cert-grid">
+
+        <div class="card">
+            <h3>OCI Foundations Associate</h3>
+            <p>Oracle Cloud Infrastructure</p>
+        </div>
+
+        <div class="card">
+            <h3>OCI DevOps Professional</h3>
+            <p>Oracle Cloud Infrastructure</p>
+        </div>
+
+        <div class="card">
+            <h3>JPMorgan Chase Virtual Internship</h3>
+            <p>Forage</p>
+        </div>
+
+        <div class="card">
+            <h3>Deloitte Certifications</h3>
+            <p>Technology and Cyber Security Virtual Experience</p>
+        </div>
+
+    </div>
+</section>
+
+<!-- EDUCATION -->
+<section class="about" id="education">
+    <div class="section-title">
+        <h2>Education</h2>
+        <p>Academic background</p>
+    </div>
+
+    <div class="card education-card">
+        <h3>Bachelor of Engineering – Electronics & Telecommunication</h3>
+        <p>Bharati Vidyapeeth's College of Engineering, Lavale</p>
+        <p>Savitribai Phule Pune University</p>
+        <p>Expected Graduation: 2027</p>
+    </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+    <h2>Let's Connect</h2>
+
+    <p>
+        Interested in DevOps, Cloud Computing and
+        technology opportunities? Let's connect.
+    </p>
+
+    <div class="contact-links">
+
+        <a href="https://github.com/devendramandlik30-del"
+           target="_blank">GitHub</a>
+
+        <a href="https://www.linkedin.com/in/devendra-mandlik-42b60a1b8a/"
+           target="_blank">LinkedIn</a>
+
+    </div>
+</section>
+
+<footer>
+    <p>© 2026 Devendra Mandlik. All Rights Reserved.</p>
+    <p>Built with HTML, CSS and JavaScript.</p>
+</footer>
+
 </body>
 </html>
