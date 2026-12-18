@@ -1,595 +1,392 @@
+from pathlib import Path
 
-<!DOCTYPE html>
+html = r'''<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Devendra Mandlik - DevOps Engineer Portfolio">
-<title>Devendra Mandlik | DevOps Engineer</title>
-
+<meta name="description" content="Devendra Mandlik — DevOps & Cloud Engineer. Linux, Docker, AWS, CI/CD, Python and automation.">
+<meta name="theme-color" content="#080d18">
+<title>Devendra Mandlik — DevOps & Cloud Engineer</title>
 <style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    scroll-behavior: smooth;
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{
+ --bg:#080d18;--panel:#0e1727;--panel2:#111e31;--line:#22334a;--text:#e8f0fb;
+ --muted:#91a4bd;--cyan:#55e6d0;--blue:#6c9dff;--amber:#ffc978;--mono:'DM Mono',monospace;
+ --sans:'Manrope',system-ui,sans-serif;--max:1160px
 }
-
-:root {
-    --blue: #2563eb;
-    --dark: #101827;
-    --text: #334155;
-    --light: #f5f7fb;
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);line-height:1.65;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background-image:linear-gradient(#21334a20 1px,transparent 1px),linear-gradient(90deg,#21334a20 1px,transparent 1px);background-size:48px 48px;mask-image:linear-gradient(to bottom,black,transparent 82%)}
+a{color:inherit;text-decoration:none}
+button{font:inherit}
+.wrap{width:min(var(--max),calc(100% - 44px));margin:auto}
+.topbar{position:sticky;top:0;z-index:50;background:#080d18eF;border-bottom:1px solid #22334a;backdrop-filter:blur(16px)}
+.nav{height:76px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:-.04em}
+.brand-mark{width:36px;height:36px;border:1px solid #55e6d080;border-radius:10px;display:grid;place-items:center;color:var(--cyan);font:500 13px var(--mono);background:#55e6d010}
+.brand span:last-child{font-size:15px}
+.navlinks{display:flex;align-items:center;gap:25px;color:var(--muted);font-size:12px;font-weight:700}
+.navlinks a:hover,.navlinks a.active{color:var(--cyan)}
+.nav-cta{border:1px solid #55e6d080;padding:9px 14px;border-radius:7px;color:var(--cyan)}
+.menu-btn{display:none;background:none;border:1px solid var(--line);color:var(--text);padding:8px 11px;border-radius:7px}
+.hero{padding:105px 0 92px;position:relative}
+.hero-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:60px;align-items:center}
+.eyebrow,.section-kicker{font:11px var(--mono);color:var(--cyan);letter-spacing:.15em;text-transform:uppercase}
+.eyebrow:before{content:"";display:inline-block;width:22px;height:1px;background:var(--cyan);vertical-align:middle;margin-right:10px}
+h1{font-size:clamp(42px,6.4vw,76px);line-height:1.08;letter-spacing:-.065em;margin:23px 0 18px}
+h1 .accent{color:var(--cyan)}
+.hero-copy{max-width:660px;color:#a9b9cc;font-size:16px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:12px 17px;border-radius:8px;font-size:12px;font-weight:800;transition:.2s;border:1px solid var(--line)}
+.btn-primary{background:var(--cyan);color:#07121a;border-color:var(--cyan)}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 10px 30px #55e6d028}
+.btn-ghost{color:var(--text);background:#ffffff05}
+.btn-ghost:hover{border-color:var(--cyan);color:var(--cyan)}
+.quickfacts{display:flex;gap:24px;flex-wrap:wrap;margin-top:35px;color:var(--muted);font:11px var(--mono)}
+.quickfacts span:before{content:"●";color:var(--cyan);margin-right:8px;font-size:9px}
+.terminal{background:#0c1524;border:1px solid #2b405b;border-radius:13px;overflow:hidden;box-shadow:0 24px 80px #0008;transform:rotate(1deg)}
+.term-head{height:42px;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 14px;gap:7px;color:var(--muted);font:10px var(--mono)}
+.dot{width:8px;height:8px;border-radius:50%;background:#52647b}.dot:first-child{background:#ff7474}.dot:nth-child(2){background:#ffc978}.dot:nth-child(3){background:#55e6d0}
+.term-title{margin-left:auto}
+.term-body{padding:23px 21px 26px;font:12px/2 var(--mono);color:#b4c4d8}
+.term-line{display:block;white-space:normal}
+.prompt{color:var(--cyan)}.term-key{color:var(--blue)}.term-value{color:#e7d39a}
+.cursor{display:inline-block;width:7px;height:14px;background:var(--cyan);vertical-align:middle;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.status{display:flex;align-items:center;gap:9px;color:var(--cyan);font:10px var(--mono);margin-top:20px}
+.status:before{content:"";width:7px;height:7px;background:var(--cyan);border-radius:50%;box-shadow:0 0 12px var(--cyan)}
+.section{padding:85px 0;border-top:1px solid #1c2a3d}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:35px}
+.section-head h2{font-size:clamp(27px,4vw,39px);letter-spacing:-.05em;line-height:1.15;margin-top:9px}
+.section-head p{max-width:390px;color:var(--muted);font-size:12px}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.panel{background:linear-gradient(145deg,#101b2c,#0b1422);border:1px solid var(--line);border-radius:12px;padding:25px}
+.panel p{color:#a8b8cc;font-size:13px}
+.panel p+p{margin-top:13px}
+.panel-label{font:10px var(--mono);color:var(--cyan);letter-spacing:.1em;margin-bottom:14px}
+.fact-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fact{padding:15px;border:1px solid var(--line);border-radius:8px;background:#ffffff03}
+.fact strong{display:block;color:var(--text);font-size:13px}
+.fact small{color:var(--muted);font:10px var(--mono)}
+.skill-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.skill-card{padding:20px;border:1px solid var(--line);border-radius:10px;background:#0d1726;transition:.25s}
+.skill-card:hover{border-color:#55e6d080;transform:translateY(-4px)}
+.skill-card h3{font-size:13px;margin-bottom:13px}
+.skill-card p{font-size:11px;color:var(--muted);line-height:2}
+.skill-icon{font:18px var(--mono);color:var(--cyan);margin-bottom:13px}
+.filterbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.filter{background:transparent;color:var(--muted);border:1px solid var(--line);padding:8px 13px;border-radius:6px;font:10px var(--mono);cursor:pointer}
+.filter:hover,.filter.active{background:#55e6d012;border-color:var(--cyan);color:var(--cyan)}
+.project-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
+.project{background:#0e1828;border:1px solid var(--line);border-radius:11px;padding:23px;display:flex;flex-direction:column;min-height:260px;transition:.25s}
+.project:hover{transform:translateY(-5px);border-color:#55e6d080;box-shadow:0 18px 40px #0003}
+.project-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:19px}
+.project-no{font:11px var(--mono);color:var(--cyan)}
+.project-type{font:9px var(--mono);color:var(--muted);border:1px solid var(--line);padding:5px 8px;border-radius:20px}
+.project h3{font-size:18px;letter-spacing:-.03em;margin-bottom:9px}
+.project p{font-size:12px;color:var(--muted);margin-bottom:17px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.tag{font:9px var(--mono);color:#a9c3dc;background:#16263a;border:1px solid #263b54;padding:5px 7px;border-radius:4px}
+.project-foot{display:flex;justify-content:space-between;align-items:center;margin-top:18px;padding-top:13px;border-top:1px solid #22334a;color:var(--cyan);font:10px var(--mono)}
+.project-foot span:last-child{color:var(--muted)}
+.timeline{position:relative;margin-left:8px;padding-left:26px;border-left:1px solid #35516d}
+.timeline-item{position:relative;padding:0 0 31px 7px}
+.timeline-item:before{content:"";position:absolute;left:-32px;top:5px;width:10px;height:10px;background:var(--cyan);border-radius:50%;box-shadow:0 0 0 5px #55e6d018}
+.timeline-date{font:10px var(--mono);color:var(--cyan)}
+.timeline-item h3{font-size:16px;margin:6px 0}
+.timeline-item p{font-size:12px;color:var(--muted)}
+.timeline-item ul{padding-left:17px;margin-top:9px;color:#a9b8cb;font-size:11px}
+.timeline-item li{margin:5px 0}
+.cert-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}
+.cert{display:flex;gap:13px;align-items:center;background:#0e1828;border:1px solid var(--line);padding:16px;border-radius:9px}
+.cert-icon{width:35px;height:35px;flex:0 0 35px;border-radius:8px;background:#55e6d014;color:var(--cyan);display:grid;place-items:center;font:14px var(--mono)}
+.cert strong{display:block;font-size:11px}
+.cert small{color:var(--muted);font-size:10px}
+.edu{display:flex;justify-content:space-between;gap:15px;align-items:center}
+.edu h3{font-size:15px}.edu p{font-size:11px;color:var(--muted)}
+.edu-year{font:11px var(--mono);color:var(--cyan);white-space:nowrap}
+.contact-box{padding:35px;border:1px solid #31536b;border-radius:13px;background:radial-gradient(ellipse at top right,#17424b66,transparent 55%),#0e1828;display:flex;justify-content:space-between;align-items:center;gap:25px}
+.contact-box h2{font-size:clamp(25px,4vw,38px);letter-spacing:-.05em;margin:8px 0}
+.contact-box p{font-size:12px;color:var(--muted);max-width:500px}
+.contact-actions{display:flex;flex-wrap:wrap;gap:9px}
+footer{padding:25px 0;color:var(--muted);font:10px var(--mono);border-top:1px solid var(--line)}
+.footer-inner{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .65s ease,transform .65s ease}
+.reveal.visible{opacity:1;transform:none}
+.backtop{position:fixed;right:22px;bottom:22px;width:40px;height:40px;border:1px solid #55e6d080;background:#0e1828;color:var(--cyan);border-radius:8px;cursor:pointer;display:none}
+.backtop.show{display:block}
+.toast{position:fixed;bottom:75px;right:22px;background:#13273a;border:1px solid var(--cyan);color:var(--cyan);padding:10px 14px;border-radius:7px;font:11px var(--mono);opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none}
+.toast.show{opacity:1;transform:none}
+@media(max-width:850px){
+ .hero-grid{grid-template-columns:1fr;gap:40px}.terminal{max-width:570px;transform:none}
+ .skill-grid{grid-template-columns:repeat(2,1fr)}.navlinks{gap:14px}
 }
-
-body {
-    font-family: Arial, Helvetica, sans-serif;
-    background: var(--light);
-    color: var(--text);
-    line-height: 1.6;
+@media(max-width:650px){
+ .wrap{width:min(100% - 30px,var(--max))}
+ .nav{height:66px}.menu-btn{display:block}
+ .navlinks{display:none;position:absolute;top:66px;left:0;right:0;background:#0b1321;border-bottom:1px solid var(--line);padding:18px 22px;flex-direction:column;align-items:flex-start}
+ .navlinks.open{display:flex}.nav-cta{display:none}
+ .hero{padding:75px 0 65px}.hero-copy{font-size:14px}
+ .section{padding:65px 0}.section-head{display:block}.section-head p{margin-top:12px}
+ .about-grid,.project-grid,.cert-grid{grid-template-columns:1fr}
+ .skill-grid{grid-template-columns:1fr 1fr}.contact-box{display:block;padding:25px}.contact-actions{margin-top:20px}
+ .edu{align-items:flex-start;flex-direction:column}
 }
-
-nav {
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    background: white;
-    padding: 18px 8%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    box-shadow: 0 2px 10px #0000000c;
-}
-
-.logo {
-    font-size: 22px;
-    font-weight: bold;
-    color: var(--blue);
-}
-
-nav ul {
-    display: flex;
-    gap: 25px;
-    list-style: none;
-}
-
-nav a {
-    text-decoration: none;
-    color: #334155;
-    font-size: 14px;
-    font-weight: 600;
-}
-
-nav a:hover {
-    color: var(--blue);
-}
-
-.hero {
-    background: var(--dark);
-    color: white;
-    min-height: 520px;
-    padding: 110px 10%;
-    display: flex;
-    align-items: center;
-}
-
-.hero-content {
-    max-width: 750px;
-}
-
-.tag {
-    color: #60a5fa;
-    font-weight: bold;
-    letter-spacing: 2px;
-    font-size: 13px;
-}
-
-.hero h1 {
-    font-size: clamp(38px, 6vw, 65px);
-    line-height: 1.15;
-    margin: 20px 0;
-}
-
-.hero h1 span {
-    color: #60a5fa;
-}
-
-.hero p {
-    color: #cbd5e1;
-    font-size: 18px;
-    max-width: 650px;
-    margin-bottom: 30px;
-}
-
-.btn {
-    display: inline-block;
-    padding: 12px 25px;
-    border-radius: 6px;
-    text-decoration: none;
-    font-weight: bold;
-    margin-right: 10px;
-    margin-bottom: 10px;
-}
-
-.primary {
-    background: var(--blue);
-    color: white;
-}
-
-.secondary {
-    border: 1px solid #94a3b8;
-    color: white;
-}
-
-section {
-    padding: 75px 10%;
-}
-
-.section-title {
-    text-align: center;
-    margin-bottom: 45px;
-}
-
-.section-title h2 {
-    font-size: 32px;
-    color: var(--dark);
-}
-
-.section-title p {
-    color: #64748b;
-    margin-top: 8px;
-}
-
-.about {
-    background: white;
-}
-
-.about-content {
-    max-width: 850px;
-    margin: auto;
-    text-align: center;
-    font-size: 17px;
-}
-
-.about-content p {
-    margin-bottom: 15px;
-}
-
-.skills-grid,
-.projects-grid,
-.cert-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 20px;
-}
-
-.card {
-    background: white;
-    padding: 25px;
-    border-radius: 10px;
-    border: 1px solid #e2e8f0;
-    transition: 0.25s;
-}
-
-.card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 10px 25px #00000010;
-    border-color: #93c5fd;
-}
-
-.card h3 {
-    color: var(--dark);
-    margin-bottom: 12px;
-}
-
-.card p {
-    color: #64748b;
-    font-size: 14px;
-}
-
-.skill-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 25px;
-}
-
-.skill {
-    background: #dbeafe;
-    color: #1d4ed8;
-    padding: 8px 15px;
-    border-radius: 5px;
-    font-size: 14px;
-    font-weight: bold;
-}
-
-.experience {
-    background: white;
-}
-
-.timeline {
-    max-width: 750px;
-    margin: auto;
-    border-left: 3px solid var(--blue);
-    padding-left: 25px;
-}
-
-.timeline-item {
-    margin-bottom: 30px;
-}
-
-.timeline-item h3 {
-    color: var(--dark);
-}
-
-.timeline-item small {
-    color: var(--blue);
-    font-weight: bold;
-}
-
-.project-link {
-    display: inline-block;
-    margin-top: 15px;
-    color: var(--blue);
-    font-weight: bold;
-    text-decoration: none;
-}
-
-.project-link:hover {
-    text-decoration: underline;
-}
-
-.education-card {
-    max-width: 750px;
-    margin: auto;
-}
-
-.contact {
-    background: var(--dark);
-    color: white;
-    text-align: center;
-}
-
-.contact h2 {
-    font-size: 35px;
-    margin-bottom: 15px;
-}
-
-.contact p {
-    color: #cbd5e1;
-    margin-bottom: 25px;
-}
-
-.contact-links {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 15px;
-}
-
-.contact-links a {
-    color: white;
-    text-decoration: none;
-    border: 1px solid #64748b;
-    padding: 12px 20px;
-    border-radius: 6px;
-}
-
-.contact-links a:hover {
-    background: var(--blue);
-    border-color: var(--blue);
-}
-
-footer {
-    background: #080e19;
-    text-align: center;
-    padding: 20px;
-    color: #94a3b8;
-    font-size: 13px;
-}
-
-@media(max-width: 700px) {
-    nav {
-        flex-direction: column;
-        gap: 12px;
-    }
-
-    nav ul {
-        gap: 12px;
-        flex-wrap: wrap;
-        justify-content: center;
-    }
-
-    nav a {
-        font-size: 12px;
-    }
-
-    .hero {
-        padding: 80px 7%;
-        min-height: 450px;
-    }
-
-    section {
-        padding: 60px 7%;
-    }
-}
+@media(max-width:390px){.skill-grid{grid-template-columns:1fr}.quickfacts{gap:12px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 </style>
 </head>
-
 <body>
-
-<!-- NAVIGATION -->
-<nav>
-    <div class="logo">DM.</div>
-    <ul>
-        <li><a href="#home">Home</a></li>
-        <li><a href="#about">About</a></li>
-        <li><a href="#skills">Skills</a></li>
-        <li><a href="#projects">Projects</a></li>
-        <li><a href="#experience">Experience</a></li>
-        <li><a href="#contact">Contact</a></li>
-    </ul>
-</nav>
-
-<!-- HERO -->
-<header class="hero" id="home">
-    <div class="hero-content">
-        <div class="tag">DEVOPS ENGINEER | CLOUD ENTHUSIAST</div>
-
-        <h1>
-            Hi, I'm <span>Devendra Mandlik</span>
-        </h1>
-
-        <p>
-            Electronics and Telecommunication Engineering student
-            passionate about DevOps, Cloud Computing, Automation
-            and building reliable technology solutions.
-        </p>
-
-        <a href="#projects" class="btn primary">Explore My Projects</a>
-        <a href="#contact" class="btn secondary">Contact Me</a>
-    </div>
+<header class="topbar">
+ <nav class="nav wrap">
+  <a class="brand" href="#home" aria-label="Devendra Mandlik home"><span class="brand-mark">DM</span><span>DEVENDRA<span style="color:var(--cyan)">.DEV</span></span></a>
+  <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+  <div class="navlinks" id="navlinks">
+   <a href="#about">About</a><a href="#skills">Stack</a><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#certifications">Certifications</a>
+  </div>
+  <a class="nav-cta" href="#contact">Let's connect ↗</a>
+ </nav>
 </header>
 
-<!-- ABOUT -->
-<section class="about" id="about">
-    <div class="section-title">
-        <h2>About Me</h2>
-        <p>Get to know me</p>
-    </div>
-
-    <div class="about-content">
-        <p>
-            I'm Devendra Mandlik, an Electronics and
-            Telecommunication Engineering student at Bharati
-            Vidyapeeth's College of Engineering, Lavale.
-        </p>
-
-        <p>
-            I am interested in DevOps engineering, cloud
-            infrastructure, Linux administration, containerization
-            and automation.
-        </p>
-
-        <p>
-            I enjoy learning new technologies and developing
-            practical projects that solve real-world problems.
-            My goal is to build scalable, reliable and automated
-            infrastructure.
-        </p>
-    </div>
+<main>
+<section class="hero" id="home">
+ <div class="wrap hero-grid">
+  <div>
+   <div class="eyebrow">DevOps & Cloud Engineer · Fresher</div>
+   <h1>Building reliable<br>systems, <span class="accent">one deploy</span><br>at a time.</h1>
+   <p class="hero-copy">I'm Devendra Mandlik — a final-year Electronics & Telecommunication engineering student focused on Linux, Docker, AWS, CI/CD, Python/Bash automation and observability.</p>
+   <div class="hero-actions">
+    <a class="btn btn-primary" href="#projects">Explore projects <span>↘</span></a>
+    <a class="btn btn-ghost" href="mailto:devendramandlik30@gmail.com">Contact me ↗</a>
+   </div>
+   <div class="quickfacts"><span>Pune, India</span><span>Available for opportunities</span><span>2027 graduate</span></div>
+  </div>
+  <div class="terminal" aria-label="Terminal-style profile card">
+   <div class="term-head"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span class="term-title">devendra@portfolio:~</span></div>
+   <div class="term-body">
+    <span class="term-line"><span class="prompt">$</span> whoami</span>
+    <span class="term-line term-value">devendra_mandlik</span><br>
+    <span class="term-line"><span class="prompt">$</span> cat focus.txt</span>
+    <span class="term-line"><span class="term-key">primary:</span> DevOps & Cloud</span>
+    <span class="term-line"><span class="term-key">automation:</span> Python / Bash</span>
+    <span class="term-line"><span class="term-key">platform:</span> Linux / AWS</span>
+    <span class="term-line"><span class="term-key">delivery:</span> Docker / CI-CD</span><br>
+    <span class="term-line"><span class="prompt">$</span> ./current_status.sh</span>
+    <span class="term-line term-value">Learning · Building · Improving</span>
+    <span class="term-line"><span class="prompt">$</span> <i class="cursor"></i></span>
+    <div class="status">OPEN TO DEVOPS & CLOUD OPPORTUNITIES</div>
+   </div>
+  </div>
+ </div>
 </section>
 
-<!-- SKILLS -->
-<section id="skills">
-    <div class="section-title">
-        <h2>Technical Skills</h2>
-        <p>Technologies and tools I work with</p>
-    </div>
-
-    <div class="skills-grid">
-
-        <div class="card">
-            <h3>Cloud Computing</h3>
-            <p>AWS, Oracle Cloud Infrastructure (OCI),
-            Cloud Infrastructure Fundamentals</p>
-        </div>
-
-        <div class="card">
-            <h3>DevOps Tools</h3>
-            <p>Docker, Git, GitHub, AWS CodePipeline,
-            CI/CD fundamentals</p>
-        </div>
-
-        <div class="card">
-            <h3>Operating Systems</h3>
-            <p>Linux, Ubuntu, Windows, Shell Scripting</p>
-        </div>
-
-        <div class="card">
-            <h3>Programming</h3>
-            <p>Python, HTML, CSS, JavaScript fundamentals</p>
-        </div>
-
-        <div class="card">
-            <h3>Monitoring & Automation</h3>
-            <p>Prometheus, Grafana, CloudWatch fundamentals,
-            Automation</p>
-        </div>
-
-        <div class="card">
-            <h3>Other Technologies</h3>
-            <p>Flask, OpenCV, YOLO, REST APIs</p>
-        </div>
-
-    </div>
-
-    <div class="skill-list">
-        <span class="skill">Linux</span>
-        <span class="skill">Docker</span>
-        <span class="skill">Git</span>
-        <span class="skill">GitHub</span>
-        <span class="skill">Python</span>
-        <span class="skill">AWS</span>
-        <span class="skill">OCI</span>
-        <span class="skill">CI/CD</span>
-        <span class="skill">Shell Scripting</span>
-    </div>
+<section class="section" id="about">
+ <div class="wrap">
+  <div class="section-head reveal"><div><div class="section-kicker">01 / About</div><h2>Engineer mindset.<br>Automation first.</h2></div><p>Focused on practical engineering: troubleshooting systems, automating workflows and making deployments repeatable.</p></div>
+  <div class="about-grid">
+   <article class="panel reveal"><div class="panel-label">// PROFILE</div>
+    <p>I'm a final-year B.E. Electronics & Telecommunication student at Bharati Vidyapeeth College of Engineering, Pune. I have DevOps internship experience and hands-on projects across Linux, Docker, AWS, CI/CD and monitoring.</p>
+    <p>I enjoy building practical tools, writing automation, investigating system issues and improving reliability through clear workflows and observability.</p>
+   </article>
+   <div class="fact-grid reveal">
+    <div class="fact"><strong>DevOps & Cloud</strong><small>Career focus</small></div>
+    <div class="fact"><strong>Python / Bash</strong><small>Automation</small></div>
+    <div class="fact"><strong>Linux / Docker</strong><small>Systems & containers</small></div>
+    <div class="fact"><strong>Pune, India</strong><small>Location</small></div>
+   </div>
+  </div>
+ </div>
 </section>
 
-<!-- PROJECTS -->
-<section id="projects" class="about">
-    <div class="section-title">
-        <h2>My Projects</h2>
-        <p>Some projects I have worked on</p>
-    </div>
-
-    <div class="projects-grid">
-
-        <div class="card">
-            <h3>AWS CI/CD Pipeline</h3>
-            <p>
-                Created an automated deployment workflow
-                connecting GitHub with AWS CodePipeline
-                and Amazon S3 to deploy static website updates.
-            </p>
-            <a class="project-link"
-               href="https://github.com/devendramandlik30-del"
-               target="_blank">View GitHub →</a>
-        </div>
-
-        <div class="card">
-            <h3>Autonomous Search and Rescue Robot</h3>
-            <p>
-                Developed software for an autonomous search
-                and rescue robot using Python, Flask,
-                YOLO, OpenCV and object tracking.
-            </p>
-            <a class="project-link"
-               href="https://github.com/devendramandlik30-del"
-               target="_blank">View GitHub →</a>
-        </div>
-
-        <div class="card">
-            <h3>PyCode Studio</h3>
-            <p>
-                Developed a browser-based Python coding
-                environment using React, Vite, Monaco Editor
-                and Pyodide.
-            </p>
-            <a class="project-link"
-               href="https://github.com/devendramandlik30-del/pycode-studio"
-               target="_blank">View GitHub →</a>
-        </div>
-
-        <div class="card">
-            <h3>AI Shorts Factory</h3>
-            <p>
-                Working on an automated short-video
-                generation workflow using AI, text-to-speech
-                and video processing tools.
-            </p>
-            <a class="project-link"
-               href="https://github.com/devendramandlik30-del"
-               target="_blank">View GitHub →</a>
-        </div>
-
-    </div>
+<section class="section" id="skills">
+ <div class="wrap">
+  <div class="section-head reveal"><div><div class="section-kicker">02 / Technical stack</div><h2>Tools I work with.</h2></div><p>A practical toolkit spanning cloud infrastructure, scripting, operations, networking and application development.</p></div>
+  <div class="skill-grid">
+   <article class="skill-card reveal"><div class="skill-icon">☁</div><h3>Cloud & DevOps</h3><p>AWS: EC2, S3, IAM, VPC<br>Docker, Docker Compose<br>GitHub Actions, CI/CD, GHCR<br>Git, GitHub, Kubernetes basics</p></article>
+   <article class="skill-card reveal"><div class="skill-icon">⌘</div><h3>Linux & Scripting</h3><p>Ubuntu 24.04, WSL 2, Hyper-V<br>Bash, Python, Pytest<br>VS Code Remote-WSL<br>Task scheduling, runbooks</p></article>
+   <article class="skill-card reveal"><div class="skill-icon">◉</div><h3>Monitoring & Observability</h3><p>Prometheus, Grafana, cAdvisor<br>Structured logging<br>Performance monitoring<br>Custom PromQL dashboards</p></article>
+   <article class="skill-card reveal"><div class="skill-icon">⌁</div><h3>Networking & Security</h3><p>TCP/IP, DNS, DHCP<br>OAuth 2.0, secrets handling<br>Disaster recovery basics<br>AWS IAM and security practices</p></article>
+   <article class="skill-card reveal"><div class="skill-icon">{ }</div><h3>Programming & Data</h3><p>Python, Java, JavaScript<br>React.js, SQL (MySQL)<br>Flask, Pytest<br>HTML & CSS</p></article>
+   <article class="skill-card reveal"><div class="skill-icon">▣</div><h3>IT Operations</h3><p>Incident resolution<br>System troubleshooting<br>RDP / TeamViewer<br>Active Directory / GPO basics</p></article>
+  </div>
+ </div>
 </section>
 
-<!-- EXPERIENCE -->
-<section class="experience" id="experience">
-    <div class="section-title">
-        <h2>Experience</h2>
-        <p>Professional learning and experience</p>
-    </div>
-
-    <div class="timeline">
-
-        <div class="timeline-item">
-            <small>JANUARY 2026 – FEBRUARY 2026</small>
-            <h3>DevOps Intern</h3>
-            <p><strong>Technohacks Solutions Pvt. Ltd.</strong></p>
-            <p>
-                Worked on DevOps internship tasks involving
-                Docker containerization, Git and project workflows.
-            </p>
-        </div>
-
-    </div>
+<section class="section" id="projects">
+ <div class="wrap">
+  <div class="section-head reveal"><div><div class="section-kicker">03 / Selected work</div><h2>Projects with purpose.</h2></div><p>Automation, developer tooling and applied AI — built to solve specific engineering problems.</p></div>
+  <div class="filterbar reveal" role="group" aria-label="Filter projects">
+   <button class="filter active" data-filter="all">ALL WORK</button>
+   <button class="filter" data-filter="devops">DEVOPS</button>
+   <button class="filter" data-filter="development">DEVELOPMENT</button>
+   <button class="filter" data-filter="ai">AI / EDGE</button>
+  </div>
+  <div class="project-grid" id="projectGrid">
+   <article class="project reveal" data-category="devops ai">
+    <div class="project-top"><span class="project-no">PROJECT_01</span><span class="project-type">DEVOPS AUTOMATION</span></div>
+    <h3>AI Shorts Factory</h3>
+    <p>Built an end-to-end workflow that creates and publishes YouTube Shorts from a topic. Includes multi-provider LLM fallback, Dockerized execution and automated CI.</p>
+    <div class="tags"><span class="tag">Python</span><span class="tag">Docker</span><span class="tag">GitHub Actions</span><span class="tag">Pytest</span><span class="tag">Prometheus</span><span class="tag">Grafana</span><span class="tag">GHCR</span></div>
+    <div class="project-foot"><span>Automation + Observability ↗</span><span>5/5 unattended test runs</span></div>
+   </article>
+   <article class="project reveal" data-category="development">
+    <div class="project-top"><span class="project-no">PROJECT_02</span><span class="project-type">DEVELOPER TOOLING</span></div>
+    <h3>CodeSpace — Online Compiler</h3>
+    <p>Browser-based multi-language compiler supporting Python, Java, C and C++. Integrated remote execution, stdin, test-case comparison and execution status monitoring.</p>
+    <div class="tags"><span class="tag">React.js</span><span class="tag">Vite</span><span class="tag">Monaco</span><span class="tag">Judge0 CE</span><span class="tag">JavaScript</span></div>
+    <div class="project-foot"><a href="https://github.com/devendramandlik30-del" target="_blank" rel="noopener">GitHub profile ↗</a><span>Deployed on Vercel</span></div>
+   </article>
+   <article class="project reveal" data-category="ai">
+    <div class="project-top"><span class="project-no">PROJECT_03</span><span class="project-type">FINAL YEAR PROJECT</span></div>
+    <h3>Search & Rescue Robot</h3>
+    <p>Edge-AI search and rescue concept using live person detection, GPS tagging and a Flask/Leaflet alert dashboard, with 4G/LTE and LoRa network failover design.</p>
+    <div class="tags"><span class="tag">Python</span><span class="tag">YOLOv8</span><span class="tag">OpenCV</span><span class="tag">Raspberry Pi 4B</span><span class="tag">Flask</span></div>
+    <div class="project-foot"><span>Edge AI + Resilience</span><span>2026 – Present</span></div>
+   </article>
+   <article class="project reveal" data-category="devops">
+    <div class="project-top"><span class="project-no">PROJECT_04</span><span class="project-type">LINUX AUTOMATION</span></div>
+    <h3>Linux System Monitor</h3>
+    <p>Bash utility that reports CPU, memory and disk usage with standard Linux tools to help identify system bottlenecks.</p>
+    <div class="tags"><span class="tag">Bash</span><span class="tag">Linux</span><span class="tag">top</span><span class="tag">free</span><span class="tag">df</span><span class="tag">awk</span></div>
+    <div class="project-foot"><span>System monitoring</span><span>2023</span></div>
+   </article>
+  </div>
+ </div>
 </section>
 
-<!-- CERTIFICATIONS -->
-<section id="certifications">
-    <div class="section-title">
-        <h2>Certifications</h2>
-        <p>Professional certifications and learning</p>
-    </div>
-
-    <div class="cert-grid">
-
-        <div class="card">
-            <h3>OCI Foundations Associate</h3>
-            <p>Oracle Cloud Infrastructure</p>
-        </div>
-
-        <div class="card">
-            <h3>OCI DevOps Professional</h3>
-            <p>Oracle Cloud Infrastructure</p>
-        </div>
-
-        <div class="card">
-            <h3>JPMorgan Chase Virtual Internship</h3>
-            <p>Forage</p>
-        </div>
-
-        <div class="card">
-            <h3>Deloitte Certifications</h3>
-            <p>Technology and Cyber Security Virtual Experience</p>
-        </div>
-
-    </div>
+<section class="section" id="experience">
+ <div class="wrap">
+  <div class="section-head reveal"><div><div class="section-kicker">04 / Experience</div><h2>Learning by doing.</h2></div><p>Practical exposure to DevOps workflows, troubleshooting and infrastructure fundamentals.</p></div>
+  <div class="timeline reveal">
+   <article class="timeline-item">
+    <div class="timeline-date">JAN 2026 — FEB 2026</div>
+    <h3>DevOps Intern · Techohacks Solutions, Nashik</h3>
+    <p>DevOps internship experience focused on infrastructure and operational practices.</p>
+    <ul>
+     <li>Worked on Linux and Docker container faults, troubleshooting and incident response.</li>
+     <li>Monitored system performance and worked with AWS EC2, S3, IAM and VPC security and data-retention practices.</li>
+     <li>Wrote configuration and troubleshooting runbooks to support faster outage recovery.</li>
+    </ul>
+   </article>
+  </div>
+ </div>
 </section>
 
-<!-- EDUCATION -->
-<section class="about" id="education">
-    <div class="section-title">
-        <h2>Education</h2>
-        <p>Academic background</p>
-    </div>
-
-    <div class="card education-card">
-        <h3>Bachelor of Engineering – Electronics & Telecommunication</h3>
-        <p>Bharati Vidyapeeth's College of Engineering, Lavale</p>
-        <p>Savitribai Phule Pune University</p>
-        <p>Expected Graduation: 2027</p>
-    </div>
+<section class="section" id="education">
+ <div class="wrap">
+  <div class="section-head reveal"><div><div class="section-kicker">05 / Education</div><h2>Academic foundation.</h2></div></div>
+  <div class="panel edu reveal">
+   <div><h3>B.E. Electronics & Telecommunication</h3><p>Bharati Vidyapeeth College of Engineering, Pune</p><p>HSC: 63.00% · SSC: 95.40%</p></div>
+   <div class="edu-year">2023 — 2027</div>
+  </div>
+ </div>
 </section>
 
-<!-- CONTACT -->
-<section class="contact" id="contact">
-    <h2>Let's Connect</h2>
-
-    <p>
-        Interested in DevOps, Cloud Computing and
-        technology opportunities? Let's connect.
-    </p>
-
-    <div class="contact-links">
-
-        <a href="https://github.com/devendramandlik30-del"
-           target="_blank">GitHub</a>
-
-        <a href="https://www.linkedin.com/in/devendra-mandlik-42b60a1b8a/"
-           target="_blank">LinkedIn</a>
-
-    </div>
+<section class="section" id="certifications">
+ <div class="wrap">
+  <div class="section-head reveal"><div><div class="section-kicker">06 / Certifications</div><h2>Credentials & learning.</h2></div></div>
+  <div class="cert-grid">
+   <div class="cert reveal"><div class="cert-icon">OCI</div><div><strong>OCI Foundations Associate</strong><small>Oracle Cloud Infrastructure</small></div></div>
+   <div class="cert reveal"><div class="cert-icon">OCI</div><div><strong>OCI DevOps Professional</strong><small>Oracle Cloud Infrastructure</small></div></div>
+   <div class="cert reveal"><div class="cert-icon">AI</div><div><strong>AI DevOps Analyst</strong><small>Skill India Digital Hub</small></div></div>
+   <div class="cert reveal"><div class="cert-icon">DX</div><div><strong>Cyber Security Job Simulation</strong><small>Deloitte · Forage</small></div></div>
+   <div class="cert reveal"><div class="cert-icon">JPM</div><div><strong>Software Engineering Job Simulation</strong><small>JPMorgan Chase · Forage</small></div></div>
+  </div>
+ </div>
 </section>
 
-<footer>
-    <p>© 2026 Devendra Mandlik. All Rights Reserved.</p>
-    <p>Built with HTML, CSS and JavaScript.</p>
-</footer>
+<section class="section" id="contact">
+ <div class="wrap">
+  <div class="contact-box reveal">
+   <div><div class="section-kicker">07 / Contact</div><h2>Let's build something<br>that runs reliably.</h2><p>Open to DevOps and Cloud opportunities, internships and conversations about automation, infrastructure and engineering.</p></div>
+   <div class="contact-actions">
+    <a class="btn btn-primary" href="mailto:devendramandlik30@gmail.com">Email me ↗</a>
+    <button class="btn btn-ghost" id="copyEmail" type="button">Copy email ⧉</button>
+    <a class="btn btn-ghost" href="https://github.com/devendramandlik30-del" target="_blank" rel="noopener">GitHub ↗</a>
+    <a class="btn btn-ghost" href="https://linkedin.com/in/devendramandlik" target="_blank" rel="noopener">LinkedIn ↗</a>
+   </div>
+  </div>
+ </div>
+</section>
+</main>
 
+<footer><div class="wrap footer-inner"><span>© <span id="year"></span> DEVENDRA MANDLIK</span><span>DESIGNED WITH INTENTION · BUILT FOR RELIABILITY</span><span>HTML / CSS / JS</span></div></footer>
+<button class="backtop" id="backtop" aria-label="Back to top">↑</button>
+<div class="toast" id="toast" role="status" aria-live="polite">Email copied to clipboard</div>
+
+<script>
+const menuBtn=document.getElementById('menuBtn');
+const navlinks=document.getElementById('navlinks');
+menuBtn.addEventListener('click',()=>{
+ const open=navlinks.classList.toggle('open');
+ menuBtn.setAttribute('aria-expanded',String(open));
+ menuBtn.textContent=open?'✕':'☰';
+});
+navlinks.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{
+ navlinks.classList.remove('open');menuBtn.setAttribute('aria-expanded','false');menuBtn.textContent='☰';
+}));
+
+// Reveal sections as they enter the viewport.
+const revealObserver=new IntersectionObserver(entries=>{
+ entries.forEach(entry=>{
+  if(entry.isIntersecting){entry.target.classList.add('visible');revealObserver.unobserve(entry.target);}
+ });
+},{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>revealObserver.observe(el));
+
+// Project category filters.
+const filterButtons=document.querySelectorAll('.filter');
+const projects=document.querySelectorAll('.project');
+filterButtons.forEach(button=>button.addEventListener('click',()=>{
+ filterButtons.forEach(b=>b.classList.remove('active'));
+ button.classList.add('active');
+ const filter=button.dataset.filter;
+ projects.forEach(project=>{
+  const show=filter==='all'||project.dataset.category.split(' ').includes(filter);
+  project.style.display=show?'flex':'none';
+ });
+}));
+
+// Copy email interaction with graceful fallback.
+const toast=document.getElementById('toast');
+document.getElementById('copyEmail').addEventListener('click',async()=>{
+ const email='devendramandlik30@gmail.com';
+ try{
+  await navigator.clipboard.writeText(email);
+ }catch(e){
+  const input=document.createElement('textarea');input.value=email;document.body.appendChild(input);
+  input.select();document.execCommand('copy');input.remove();
+ }
+ toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),2200);
+});
+
+// Back-to-top control and active section navigation.
+const backtop=document.getElementById('backtop');
+window.addEventListener('scroll',()=>{
+ backtop.classList.toggle('show',window.scrollY>500);
+});
+backtop.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+document.getElementById('year').textContent=new Date().getFullYear();
+
+const sectionObserver=new IntersectionObserver(entries=>{
+ entries.forEach(entry=>{
+  if(entry.isIntersecting){
+   document.querySelectorAll('.navlinks a').forEach(link=>{
+    link.classList.toggle('active',link.getAttribute('href')==='#'+entry.target.id);
+   });
+  }
+ });
+},{rootMargin:'-35% 0px -55% 0px'});
+document.querySelectorAll('main section[id]').forEach(section=>sectionObserver.observe(section));
+</script>
 </body>
-</html>
+</html>'''
+
+out = Path("/mnt/data/devendra-portfolio")
+out.mkdir(parents=True, exist_ok=True)
+file_path = out / "index.html"
+file_path.write_text(html, encoding="utf-8")
+print(f"Created: {file_path}")
+print(f"File size: {file_path.stat().st_size:,} bytes")
