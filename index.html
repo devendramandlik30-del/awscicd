@@ -3,239 +3,96 @@ from pathlib import Path
 html = r'''<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="Devendra Mandlik — DevOps, Cloud and Automation portfolio.">
-<meta name="theme-color" content="#f2f0e9">
-<title>Devendra Mandlik — Engineering & Systems</title>
+<meta name="theme-color" content="#f2f0e9"><title>Devendra Mandlik — Engineering & Systems</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
 :root{--paper:#f2f0e9;--ink:#20251f;--muted:#6c7168;--line:#c9c9bd;--accent:#e35d36;--olive:#65745a;--white:#fbfaf6;--serif:'Playfair Display',Georgia,serif;--sans:'DM Sans',Arial,sans-serif;--mono:'DM Mono',monospace;--max:1240px}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;scroll-padding-top:85px}
-body{background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.55}
-a{color:inherit;text-decoration:none}
-button{font:inherit}
-.wrap{width:min(var(--max),calc(100% - 64px));margin:auto}
-.top{position:sticky;top:0;z-index:30;background:#f2f0e9ed;backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-.nav{height:74px;display:flex;justify-content:space-between;align-items:center}
-.wordmark{font-size:13px;letter-spacing:.08em;font-weight:700}
-.wordmark span{color:var(--accent)}
-.navlinks{display:flex;gap:27px;align-items:center;font:10px var(--mono);text-transform:uppercase;letter-spacing:.06em}
-.navlinks a{color:#555b52;transition:color .2s}
-.navlinks a:hover,.navlinks a.active{color:var(--accent)}
-.nav-contact{border:1px solid var(--ink);padding:10px 14px;font:10px var(--mono);text-transform:uppercase}
-.nav-contact:hover{background:var(--ink);color:var(--paper)}
-.menu{display:none;background:none;border:1px solid var(--line);padding:8px 11px}
-.hero{padding:88px 0 64px;min-height:660px;display:flex;align-items:center}
-.hero-meta{display:flex;justify-content:space-between;gap:20px;font:10px var(--mono);text-transform:uppercase;color:var(--muted);letter-spacing:.09em}
-.hero-main{display:grid;grid-template-columns:1fr 230px;gap:55px;align-items:end;margin-top:64px}
-.kicker{font:10px var(--mono);text-transform:uppercase;letter-spacing:.15em;color:var(--accent)}
-h1{font:500 clamp(56px,9vw,122px)/.98 var(--serif);letter-spacing:-.055em;max-width:900px;margin:20px 0 27px}
-h1 em{color:var(--accent);font-style:normal}
-.hero-desc{max-width:630px;font-size:15px;color:#555b52;line-height:1.85}
-.hero-side{border-left:1px solid var(--line);padding-left:20px;padding-bottom:6px}
-.hero-side .number{font:42px var(--serif);color:var(--accent)}
-.hero-side p{font-size:11px;color:var(--muted);margin-top:4px}
-.hero-bottom{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);margin-top:75px;padding-top:18px;font:10px var(--mono);text-transform:uppercase;color:var(--muted)}
-.scroll{display:flex;align-items:center;gap:10px}
-.scroll:before{content:"";width:38px;height:1px;background:var(--accent)}
-.section{padding:86px 0;border-top:1px solid var(--line)}
-.section-top{display:grid;grid-template-columns:180px 1fr;gap:30px;margin-bottom:46px}
-.label{font:10px var(--mono);color:var(--accent);text-transform:uppercase;letter-spacing:.12em;padding-top:9px}
-.section-title{font:500 clamp(35px,5.4vw,66px)/1.06 var(--serif);letter-spacing:-.04em;max-width:780px}
-.section-intro{font-size:14px;color:#60665d;max-width:680px;margin-top:18px;line-height:1.85}
-.about-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:60px}
-.about-copy{font-size:15px;line-height:1.9;color:#535a50;max-width:650px}
-.about-copy p+p{margin-top:17px}
-.about-aside{border-top:1px solid var(--ink)}
-.info-row{display:flex;justify-content:space-between;gap:15px;padding:14px 0;border-bottom:1px solid var(--line);font-size:11px}
-.info-row span:first-child{font:10px var(--mono);text-transform:uppercase;color:var(--muted)}
-.info-row span:last-child{text-align:right}
-.systems-intro{display:flex;justify-content:space-between;gap:25px;align-items:end;margin-bottom:24px}
-.systems-intro p{max-width:410px;color:var(--muted);font-size:12px}
-.system-list{border-top:1px solid var(--ink)}
-.system{display:grid;grid-template-columns:75px 1fr 210px 30px;gap:20px;align-items:center;padding:25px 4px;border-bottom:1px solid var(--line);transition:background .25s,padding .25s;cursor:pointer}
-.system:hover{background:#e8e6dc;padding-left:15px;padding-right:15px}
-.sys-no{font:11px var(--mono);color:var(--accent)}
-.sys-name{font:500 clamp(22px,3.2vw,38px) var(--serif)}
-.sys-sub{font:10px var(--mono);text-transform:uppercase;color:var(--muted)}
-.sys-arrow{font-size:23px;text-align:right;transition:transform .2s}
-.system:hover .sys-arrow{transform:translate(4px,-4px);color:var(--accent)}
-.project-detail{display:none;background:var(--white);border:1px solid var(--line);padding:20px 24px;margin-top:-1px}
-.project-detail.open{display:block;animation:fade .3s ease}
-.project-detail p{font-size:12px;color:#5d645a;max-width:800px}
-.project-detail .tags{margin-top:13px;display:flex;gap:7px;flex-wrap:wrap}
-.tag{font:9px var(--mono);padding:6px 8px;border:1px solid var(--line);text-transform:uppercase;color:#62685f}
-@keyframes fade{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
-.method{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
-.method-card{padding:24px 19px 27px 0;border-right:1px solid var(--line);margin-right:19px}
-.method-card:last-child{border:0;margin:0}
-.method-num{font:10px var(--mono);color:var(--accent)}
-.method-symbol{font:50px var(--serif);margin:18px 0 10px;color:var(--olive)}
-.method-card h3{font:500 21px var(--serif);margin-bottom:10px}
-.method-card p{font-size:11px;color:var(--muted);line-height:1.8}
-.capabilities{display:grid;grid-template-columns:repeat(2,1fr);gap:0 55px}
-.cap{border-top:1px solid var(--line);padding:22px 0}
-.cap-head{display:flex;justify-content:space-between;gap:20px;align-items:center;cursor:pointer}
-.cap h3{font:500 22px var(--serif)}
-.cap button{border:0;background:none;font-size:22px;color:var(--accent);cursor:pointer}
-.cap-body{display:none;padding:12px 35px 2px 0;color:var(--muted);font-size:12px;line-height:1.8}
-.cap.open .cap-body{display:block;animation:fade .25s ease}
-.skill-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
-.skill-tags span{font:10px var(--mono);border:1px solid var(--line);padding:9px 12px;color:#50574e}
-.timeline{border-left:1px solid var(--line);margin-left:8px;padding-left:28px}
-.entry{position:relative;padding:0 0 32px}
-.entry:before{content:"";position:absolute;width:9px;height:9px;background:var(--accent);border-radius:50%;left:-33px;top:6px}
-.entry-date{font:10px var(--mono);color:var(--accent);text-transform:uppercase}
-.entry h3{font:500 22px var(--serif);margin:7px 0}
-.entry p,.entry li{font-size:12px;color:var(--muted);line-height:1.8}
-.entry ul{padding-left:17px;margin-top:8px}
-.credentials{display:grid;grid-template-columns:repeat(2,1fr);border-top:1px solid var(--ink)}
-.credential{padding:17px 12px 17px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:20px}
-.credential strong{font:500 16px var(--serif)}
-.credential small{font:9px var(--mono);color:var(--muted);text-align:right}
-.education{display:flex;justify-content:space-between;gap:25px;padding:25px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--line)}
-.education h3{font:500 23px var(--serif)}
-.education p{font-size:12px;color:var(--muted);margin-top:6px}
-.education .year{font:10px var(--mono);color:var(--accent);white-space:nowrap}
-.contact{background:#242b24;color:var(--paper);padding:85px 0}
-.contact .label{color:#e98a6d}
-.contact-grid{display:grid;grid-template-columns:1fr 280px;gap:35px;align-items:end}
-.contact h2{font:500 clamp(43px,7vw,86px)/1 var(--serif);letter-spacing:-.05em;margin:17px 0}
-.contact p{font-size:13px;color:#c0c4b9;max-width:550px}
-.contact-links{display:flex;flex-direction:column;gap:10px}
-.contact-links a,.copy-btn{border:1px solid #737b6f;padding:13px 15px;font:10px var(--mono);text-transform:uppercase;display:flex;justify-content:space-between;align-items:center;background:transparent;color:var(--paper);cursor:pointer}
-.contact-links a:hover,.copy-btn:hover{background:var(--paper);color:var(--ink)}
-footer{padding:20px 0;background:#242b24;color:#9ca397;border-top:1px solid #4a5347;font:9px var(--mono);text-transform:uppercase}
-.foot{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
-.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
-.reveal.visible{opacity:1;transform:none}
-.toast{position:fixed;bottom:22px;right:22px;background:var(--ink);color:var(--paper);padding:12px 16px;font:10px var(--mono);opacity:0;transition:.2s;pointer-events:none}
-.toast.show{opacity:1}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth;scroll-padding-top:85px}body{background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.55}a{color:inherit;text-decoration:none}button{font:inherit}.wrap{width:min(var(--max),calc(100% - 64px));margin:auto}
+.top{position:sticky;top:0;z-index:30;background:#f2f0e9ed;backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}.nav{height:74px;display:flex;justify-content:space-between;align-items:center}.wordmark{font-size:13px;letter-spacing:.08em;font-weight:700}.wordmark span{color:var(--accent)}.navlinks{display:flex;gap:27px;align-items:center;font:10px var(--mono);text-transform:uppercase;letter-spacing:.06em}.navlinks a{color:#555b52;transition:color .2s}.navlinks a:hover,.navlinks a.active{color:var(--accent)}.nav-contact{border:1px solid var(--ink);padding:10px 14px;font:10px var(--mono);text-transform:uppercase}.nav-contact:hover{background:var(--ink);color:var(--paper)}.menu{display:none;background:none;border:1px solid var(--line);padding:8px 11px}
+.hero{padding:88px 0 64px;min-height:660px;display:flex;align-items:center}.hero-meta{display:flex;justify-content:space-between;gap:20px;font:10px var(--mono);text-transform:uppercase;color:var(--muted);letter-spacing:.09em}.hero-main{display:grid;grid-template-columns:1fr 230px;gap:55px;align-items:end;margin-top:64px}.kicker{font:10px var(--mono);text-transform:uppercase;letter-spacing:.15em;color:var(--accent)}h1{font:500 clamp(56px,9vw,122px)/.98 var(--serif);letter-spacing:-.055em;max-width:900px;margin:20px 0 27px}h1 em{color:var(--accent);font-style:normal}.hero-desc{max-width:630px;font-size:15px;color:#555b52;line-height:1.85}.hero-side{border-left:1px solid var(--line);padding-left:20px;padding-bottom:6px}.hero-side .number{font:42px var(--serif);color:var(--accent)}.hero-side p{font-size:11px;color:var(--muted);margin-top:4px}.hero-bottom{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);margin-top:75px;padding-top:18px;font:10px var(--mono);text-transform:uppercase;color:var(--muted)}.scroll{display:flex;align-items:center;gap:10px}.scroll:before{content:"";width:38px;height:1px;background:var(--accent)}
+.section{padding:86px 0;border-top:1px solid var(--line)}.section-top{display:grid;grid-template-columns:180px 1fr;gap:30px;margin-bottom:46px}.label{font:10px var(--mono);color:var(--accent);text-transform:uppercase;letter-spacing:.12em;padding-top:9px}.section-title{font:500 clamp(35px,5.4vw,66px)/1.06 var(--serif);letter-spacing:-.04em;max-width:780px}.section-intro{font-size:14px;color:#60665d;max-width:680px;margin-top:18px;line-height:1.85}
+.about-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:60px}.about-copy{font-size:15px;line-height:1.9;color:#535a50;max-width:650px}.about-copy p+p{margin-top:17px}.about-aside{border-top:1px solid var(--ink)}.info-row{display:flex;justify-content:space-between;gap:15px;padding:14px 0;border-bottom:1px solid var(--line);font-size:11px}.info-row span:first-child{font:10px var(--mono);text-transform:uppercase;color:var(--muted)}.info-row span:last-child{text-align:right}
+.systems-intro{display:flex;justify-content:space-between;gap:25px;align-items:end;margin-bottom:24px}.systems-intro p{max-width:410px;color:var(--muted);font-size:12px}.system-list{border-top:1px solid var(--ink)}.system{display:grid;grid-template-columns:75px 1fr 210px 30px;gap:20px;align-items:center;padding:25px 4px;border-bottom:1px solid var(--line);transition:background .25s,padding .25s;cursor:pointer}.system:hover{background:#e8e6dc;padding-left:15px;padding-right:15px}.sys-no{font:11px var(--mono);color:var(--accent)}.sys-name{font:500 clamp(22px,3.2vw,38px) var(--serif)}.sys-sub{font:10px var(--mono);text-transform:uppercase;color:var(--muted)}.sys-arrow{font-size:23px;text-align:right;transition:transform .2s}.system:hover .sys-arrow{transform:translate(4px,-4px);color:var(--accent)}.project-detail{display:none;background:var(--white);border:1px solid var(--line);padding:20px 24px;margin-top:-1px}.project-detail.open{display:block;animation:fade .3s ease}.project-detail p{font-size:12px;color:#5d645a;max-width:800px}.project-detail .tags{margin-top:13px;display:flex;gap:7px;flex-wrap:wrap}.tag{font:9px var(--mono);padding:6px 8px;border:1px solid var(--line);text-transform:uppercase;color:#62685f}@keyframes fade{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+.method{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}.method-card{padding:24px 19px 27px 0;border-right:1px solid var(--line);margin-right:19px}.method-card:last-child{border:0;margin:0}.method-num{font:10px var(--mono);color:var(--accent)}.method-symbol{font:50px var(--serif);margin:18px 0 10px;color:var(--olive)}.method-card h3{font:500 21px var(--serif);margin-bottom:10px}.method-card p{font-size:11px;color:var(--muted);line-height:1.8}
+.capabilities{display:grid;grid-template-columns:repeat(2,1fr);gap:0 55px}.cap{border-top:1px solid var(--line);padding:22px 0}.cap-head{display:flex;justify-content:space-between;gap:20px;align-items:center;cursor:pointer}.cap h3{font:500 22px var(--serif)}.cap button{border:0;background:none;font-size:22px;color:var(--accent);cursor:pointer}.cap-body{display:none;padding:12px 35px 2px 0;color:var(--muted);font-size:12px;line-height:1.8}.cap.open .cap-body{display:block;animation:fade .25s ease}.skill-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}.skill-tags span{font:10px var(--mono);border:1px solid var(--line);padding:9px 12px;color:#50574e}
+.timeline{border-left:1px solid var(--line);margin-left:8px;padding-left:28px}.entry{position:relative;padding:0 0 32px}.entry:before{content:"";position:absolute;width:9px;height:9px;background:var(--accent);border-radius:50%;left:-33px;top:6px}.entry-date{font:10px var(--mono);color:var(--accent);text-transform:uppercase}.entry h3{font:500 22px var(--serif);margin:7px 0}.entry p,.entry li{font-size:12px;color:var(--muted);line-height:1.8}.entry ul{padding-left:17px;margin-top:8px}.credentials{display:grid;grid-template-columns:repeat(2,1fr);border-top:1px solid var(--ink)}.credential{padding:17px 12px 17px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:20px}.credential strong{font:500 16px var(--serif)}.credential small{font:9px var(--mono);color:var(--muted);text-align:right}.education{display:flex;justify-content:space-between;gap:25px;padding:25px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--line)}.education h3{font:500 23px var(--serif)}.education p{font-size:12px;color:var(--muted);margin-top:6px}.education .year{font:10px var(--mono);color:var(--accent);white-space:nowrap}
+.contact{background:#242b24;color:var(--paper);padding:85px 0}.contact .label{color:#e98a6d}.contact-grid{display:grid;grid-template-columns:1fr 280px;gap:35px;align-items:end}.contact h2{font:500 clamp(43px,7vw,86px)/1 var(--serif);letter-spacing:-.05em;margin:17px 0}.contact p{font-size:13px;color:#c0c4b9;max-width:550px}.contact-links{display:flex;flex-direction:column;gap:10px}.contact-links a,.copy-btn{border:1px solid #737b6f;padding:13px 15px;font:10px var(--mono);text-transform:uppercase;display:flex;justify-content:space-between;align-items:center;background:transparent;color:var(--paper);cursor:pointer}.contact-links a:hover,.copy-btn:hover{background:var(--paper);color:var(--ink)}footer{padding:20px 0;background:#242b24;color:#9ca397;border-top:1px solid #4a5347;font:9px var(--mono);text-transform:uppercase}.foot{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}.reveal.visible{opacity:1;transform:none}.toast{position:fixed;bottom:22px;right:22px;background:var(--ink);color:var(--paper);padding:12px 16px;font:10px var(--mono);opacity:0;transition:.2s;pointer-events:none}.toast.show{opacity:1}
 @media(max-width:800px){.hero-main{grid-template-columns:1fr 150px;gap:25px}.section-top{grid-template-columns:120px 1fr}.method{grid-template-columns:repeat(2,1fr)}.method-card:nth-child(2){border-right:0}.method-card:nth-child(3),.method-card:nth-child(4){border-top:1px solid var(--line);padding-top:20px}.contact-grid{grid-template-columns:1fr 230px}}
-@media(max-width:620px){.wrap{width:calc(100% - 36px)}.nav{height:65px}.menu{display:block}.navlinks{display:none;position:absolute;top:65px;left:0;right:0;background:var(--paper);border-bottom:1px solid var(--line);padding:20px 22px;flex-direction:column;align-items:flex-start}.navlinks.open{display:flex}.nav-contact{display:none}.hero{padding:65px 0 45px;min-height:auto}.hero-meta span:last-child{display:none}.hero-main{display:block;margin-top:50px}.hero-side{border:0;border-top:1px solid var(--line);padding:14px 0 0;margin-top:35px;display:flex;align-items:center;gap:15px}.hero-side .number{font-size:30px}.hero-side p{margin:0}.hero-bottom{margin-top:45px}.section{padding:65px 0}.section-top{grid-template-columns:1fr;gap:10px;margin-bottom:30px}.about-grid{grid-template-columns:1fr;gap:30px}.system{grid-template-columns:38px 1fr 24px;gap:10px;padding:20px 2px}.sys-sub{display:none}.method{grid-template-columns:1fr 1fr}.method-card{margin-right:12px;padding-right:12px}.capabilities,.credentials{grid-template-columns:1fr}.contact-grid{grid-template-columns:1fr}.contact-links{margin-top:15px}.education{display:block}.education .year{display:block;margin-top:12px}}
+@media(max-width:620px){.wrap{width:calc(100% - 36px)}.nav{height:65px}.menu{display:block}.navlinks{display:none;position:absolute;top:65px;left:0;right:0;background:var(--paper);border-bottom:1px solid var(--line);padding:20px 22px;flex-direction:column;align-items:flex-start}.navlinks.open{display:flex}.nav-contact{display:none}.hero{padding:65px 0 45px;min-height:auto}.hero-meta span:last-child{display:none}.hero-main{display:block;margin-top:50px}h1{font-size:clamp(53px,14vw,82px)}.hero-side{border:0;border-top:1px solid var(--line);padding:14px 0 0;margin-top:35px;display:flex;align-items:center;gap:15px}.hero-side .number{font-size:30px}.hero-side p{margin:0}.hero-bottom{margin-top:45px}.section{padding:65px 0}.section-top{grid-template-columns:1fr;gap:10px;margin-bottom:30px}.about-grid{grid-template-columns:1fr;gap:30px}.system{grid-template-columns:38px 1fr 24px;gap:10px;padding:20px 2px}.sys-sub{display:none}.method{grid-template-columns:1fr 1fr}.method-card{margin-right:12px;padding-right:12px}.capabilities,.credentials{grid-template-columns:1fr}.contact-grid{grid-template-columns:1fr}.contact-links{margin-top:15px}.education{display:block}.education .year{display:block;margin-top:12px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}.reveal{opacity:1;transform:none}}
 </style>
 </head>
 <body>
-<header class="top">
- <nav class="nav wrap">
-  <a class="wordmark" href="#home">DEVENDRA <span>MANDLIK</span></a>
-  <button class="menu" id="menu" aria-label="Open menu" aria-expanded="false">MENU</button>
-  <div class="navlinks" id="navlinks">
-   <a href="#about">Profile</a><a href="#systems">Selected work</a><a href="#method">Approach</a><a href="#capabilities">Capabilities</a><a href="#experience">Experience</a>
-  </div>
-  <a class="nav-contact" href="#contact">Get in touch ↗</a>
- </nav>
-</header>
+<header class="top"><nav class="nav wrap">
+<a class="wordmark" href="#home">DEVENDRA <span>MANDLIK</span></a><button class="menu" id="menu" aria-label="Open menu" aria-expanded="false">MENU</button>
+<div class="navlinks" id="navlinks"><a href="#about">Profile</a><a href="#systems">Selected work</a><a href="#method">Approach</a><a href="#capabilities">Capabilities</a><a href="#experience">Experience</a></div>
+<a class="nav-contact" href="#contact">Get in touch ↗</a>
+</nav></header>
 <main>
-<section class="hero" id="home">
- <div class="wrap">
-  <div class="hero-meta"><span>Independent engineering portfolio · 2026</span><span>Pune, India · Open to opportunities</span></div>
-  <div class="hero-main">
-   <div>
-    <div class="kicker">DevOps · Cloud · Automation</div>
-    <h1>Turning complex<br>systems into <em>reliable</em><br>experiences.</h1>
-    <p class="hero-desc">I’m Devendra Mandlik — an engineering student focused on cloud infrastructure, Linux systems, automation and delivery pipelines. I build practical tools and dependable workflows, from code to deployment.</p>
-   </div>
-   <aside class="hero-side"><div class="number">01—04</div><p>Selected projects<br>across systems & software</p></aside>
-  </div>
-  <div class="hero-bottom"><span>Engineering / Systems / Continuous improvement</span><span class="scroll">Scroll to explore ↓</span></div>
- </div>
-</section>
+<section class="hero" id="home"><div class="wrap">
+<div class="hero-meta"><span>Independent engineering portfolio · 2026</span><span>Pune, India · Open to opportunities</span></div>
+<div class="hero-main"><div><div class="kicker">DevOps · Cloud · Automation</div><h1>Turning complex<br>systems into <em>reliable</em><br>experiences.</h1>
+<p class="hero-desc">I’m Devendra Mandlik — an engineering student focused on cloud infrastructure, Linux systems, automation and delivery pipelines. I build practical tools and dependable workflows, from code to deployment.</p></div>
+<aside class="hero-side"><div class="number">01—04</div><p>Selected projects<br>across systems & software</p></aside></div>
+<div class="hero-bottom"><span>Engineering / Systems / Continuous improvement</span><span class="scroll">Scroll to explore ↓</span></div>
+</div></section>
 
-<section class="section" id="about">
- <div class="wrap">
-  <div class="section-top reveal"><div class="label">01 — Profile</div><div><h2 class="section-title">A practical approach to building and operating technology.</h2><p class="section-intro">My interest sits where software meets infrastructure: making applications deployable, systems observable and repetitive work easier to manage.</p></div></div>
-  <div class="about-grid reveal">
-   <div class="about-copy">
-    <p>I’m a B.E. Electronics & Telecommunication student at Bharati Vidyapeeth’s College of Engineering, Lavale, affiliated with Savitribai Phule Pune University. I’m pursuing a career in DevOps and Cloud Engineering.</p>
-    <p>My learning is project-led. I’ve worked with Linux, Docker, Git, Python, cloud fundamentals and CI/CD workflows, and I enjoy understanding how individual components fit into a reliable system.</p>
-   </div>
-   <div class="about-aside">
-    <div class="info-row"><span>Focus</span><span>DevOps & Cloud Engineering</span></div>
-    <div class="info-row"><span>Education</span><span>B.E. ENTC · 2027</span></div>
-    <div class="info-row"><span>Based in</span><span>Pune, India</span></div>
-    <div class="info-row"><span>Languages</span><span>English · Hindi · Marathi</span></div>
-   </div>
-  </div>
- </div>
-</section>
+<section class="section" id="about"><div class="wrap">
+<div class="section-top reveal"><div class="label">01 — Profile</div><div><h2 class="section-title">A practical approach to building and operating technology.</h2><p class="section-intro">My interest sits where software meets infrastructure: making applications deployable, systems observable and repetitive work easier to manage.</p></div></div>
+<div class="about-grid reveal"><div class="about-copy"><p>I’m a B.E. Electronics & Telecommunication student at Bharati Vidyapeeth’s College of Engineering, Lavale, affiliated with Savitribai Phule Pune University. I’m pursuing a career in DevOps and Cloud Engineering.</p><p>My learning is project-led. I’ve worked with Linux, Docker, Git, Python, cloud fundamentals and CI/CD workflows, and I enjoy understanding how individual components fit into a reliable system.</p></div>
+<div class="about-aside"><div class="info-row"><span>Focus</span><span>DevOps & Cloud Engineering</span></div><div class="info-row"><span>Education</span><span>B.E. ENTC · 2027</span></div><div class="info-row"><span>Based in</span><span>Pune, India</span></div><div class="info-row"><span>Languages</span><span>English · Hindi · Marathi</span></div></div></div>
+</div></section>
 
-<section class="section" id="systems">
- <div class="wrap">
-  <div class="systems-intro reveal"><div><div class="label">02 — Selected work</div><h2 class="section-title">Systems in progress.<br>Problems made tangible.</h2></div><p>Explore a selection of projects across automation, developer tooling, edge AI and Linux operations. Select a project to reveal its details.</p></div>
-  <div class="system-list reveal">
-   <article class="system" tabindex="0" role="button" aria-expanded="false" data-detail="d1"><span class="sys-no">01</span><h3 class="sys-name">AI Shorts Factory</h3><span class="sys-sub">Automation / DevOps</span><span class="sys-arrow">↗</span></article>
-   <div class="project-detail" id="d1"><p>An automated short-video creation workflow that takes a topic through script generation, voice, visual assembly and video rendering. The project explores repeatable execution, provider fallback, containerization and scheduled automation.</p><div class="tags"><span class="tag">Python</span><span class="tag">Docker</span><span class="tag">GitHub Actions</span><span class="tag">FFmpeg</span><span class="tag">Prometheus</span><span class="tag">Grafana</span></div></div>
-   <article class="system" tabindex="0" role="button" aria-expanded="false" data-detail="d2"><span class="sys-no">02</span><h3 class="sys-name">CodeSpace — Online Compiler</h3><span class="sys-sub">Developer tooling</span><span class="sys-arrow">↗</span></article>
-   <div class="project-detail" id="d2"><p>A browser-based coding environment for Python, Java, C and C++. Built around a code editor and remote execution, with standard input, output and error display, test-case comparison and editor controls.</p><div class="tags"><span class="tag">React</span><span class="tag">Vite</span><span class="tag">Monaco Editor</span><span class="tag">Judge0 CE</span><span class="tag">JavaScript</span></div><div class="tags"><a class="tag" href="https://github.com/devendramandlik30-del/multi-language-compiler" target="_blank" rel="noopener">View repository ↗</a></div></div>
-   <article class="system" tabindex="0" role="button" aria-expanded="false" data-detail="d3"><span class="sys-no">03</span><h3 class="sys-name">Autonomous Search & Rescue Robot</h3><span class="sys-sub">Edge AI / Final year</span><span class="sys-arrow">↗</span></article>
-   <div class="project-detail" id="d3"><p>A search-and-rescue software system using human detection, tracking, event alerts, route logging and communication-loss recovery. The work combines computer vision with a monitoring and control workflow.</p><div class="tags"><span class="tag">Python</span><span class="tag">YOLOv8</span><span class="tag">OpenCV</span><span class="tag">ByteTrack</span><span class="tag">Flask</span><span class="tag">SQLite</span></div></div>
-   <article class="system" tabindex="0" role="button" aria-expanded="false" data-detail="d4"><span class="sys-no">04</span><h3 class="sys-name">Linux System Monitor</h3><span class="sys-sub">Linux / Shell scripting</span><span class="sys-arrow">↗</span></article>
-   <div class="project-detail" id="d4"><p>A Bash-based utility for checking CPU, memory and disk usage with standard Linux command-line tools. Created to practise shell scripting and make basic system health checks easier to read.</p><div class="tags"><span class="tag">Bash</span><span class="tag">Linux</span><span class="tag">CPU</span><span class="tag">Memory</span><span class="tag">Disk</span></div></div>
-  </div>
- </div>
-</section>
+<section class="section" id="systems"><div class="wrap">
+<div class="systems-intro reveal"><div><div class="label">02 — Selected work</div><h2 class="section-title">Systems in progress.<br>Problems made tangible.</h2></div><p>Explore a selection of projects across automation, developer tooling, edge AI and Linux operations. Select a project to reveal its details.</p></div>
+<div class="system-list reveal">
+<article class="system" tabindex="0" role="button" aria-expanded="false" data-detail="d1"><span class="sys-no">01</span><h3 class="sys-name">AI Shorts Factory</h3><span class="sys-sub">Automation / DevOps</span><span class="sys-arrow">↗</span></article>
+<div class="project-detail" id="d1"><p>An automated short-video creation workflow that takes a topic through script generation, voice, visual assembly and video rendering. The project explores repeatable execution, provider fallback, containerization and scheduled automation.</p><div class="tags"><span class="tag">Python</span><span class="tag">Docker</span><span class="tag">GitHub Actions</span><span class="tag">FFmpeg</span><span class="tag">Prometheus</span><span class="tag">Grafana</span></div></div>
+<article class="system" tabindex="0" role="button" aria-expanded="false" data-detail="d2"><span class="sys-no">02</span><h3 class="sys-name">CodeSpace — Online Compiler</h3><span class="sys-sub">Developer tooling</span><span class="sys-arrow">↗</span></article>
+<div class="project-detail" id="d2"><p>A browser-based coding environment for Python, Java, C and C++. Built around a code editor and remote execution, with standard input, output and error display, test-case comparison and editor controls.</p><div class="tags"><span class="tag">React</span><span class="tag">Vite</span><span class="tag">Monaco Editor</span><span class="tag">Judge0 CE</span><span class="tag">JavaScript</span></div><div class="tags"><a class="tag" href="https://github.com/devendramandlik30-del/multi-language-compiler" target="_blank" rel="noopener">View repository ↗</a></div></div>
+<article class="system" tabindex="0" role="button" aria-expanded="false" data-detail="d3"><span class="sys-no">03</span><h3 class="sys-name">Autonomous Search & Rescue Robot</h3><span class="sys-sub">Edge AI / Final year</span><span class="sys-arrow">↗</span></article>
+<div class="project-detail" id="d3"><p>A search-and-rescue software system using human detection, tracking, event alerts, route logging and communication-loss recovery. The work combines computer vision with a monitoring and control workflow.</p><div class="tags"><span class="tag">Python</span><span class="tag">YOLOv8</span><span class="tag">OpenCV</span><span class="tag">ByteTrack</span><span class="tag">Flask</span><span class="tag">SQLite</span></div></div>
+<article class="system" tabindex="0" role="button" aria-expanded="false" data-detail="d4"><span class="sys-no">04</span><h3 class="sys-name">Linux System Monitor</h3><span class="sys-sub">Linux / Shell scripting</span><span class="sys-arrow">↗</span></article>
+<div class="project-detail" id="d4"><p>A Bash-based utility for checking CPU, memory and disk usage with standard Linux command-line tools. Created to practise shell scripting and make basic system health checks easier to read.</p><div class="tags"><span class="tag">Bash</span><span class="tag">Linux</span><span class="tag">CPU</span><span class="tag">Memory</span><span class="tag">Disk</span></div></div>
+</div></div></section>
 
-<section class="section" id="method">
- <div class="wrap">
-  <div class="section-top reveal"><div class="label">03 — Approach</div><div><h2 class="section-title">Understand the system.<br>Improve the whole.</h2><p class="section-intro">A simple working model guides how I approach technical problems — from understanding the need to making the result dependable.</p></div></div>
-  <div class="method reveal">
-   <article class="method-card"><div class="method-num">MODULE 01</div><div class="method-symbol">01</div><h3>Understand</h3><p>Clarify the requirement, constraints and failure points before choosing a tool or architecture.</p></article>
-   <article class="method-card"><div class="method-num">MODULE 02</div><div class="method-symbol">02</div><h3>Build</h3><p>Break work into small components and create a solution that can be tested and maintained.</p></article>
-   <article class="method-card"><div class="method-num">MODULE 03</div><div class="method-symbol">03</div><h3>Automate</h3><p>Use scripts, version control and pipelines to make repeatable work consistent.</p></article>
-   <article class="method-card"><div class="method-num">MODULE 04</div><div class="method-symbol">04</div><h3>Observe</h3><p>Check logs, metrics and behaviour; learn from failures and improve the workflow.</p></article>
-  </div>
- </div>
-</section>
+<section class="section" id="method"><div class="wrap">
+<div class="section-top reveal"><div class="label">03 — Approach</div><div><h2 class="section-title">Understand the system.<br>Improve the whole.</h2><p class="section-intro">A simple working model guides how I approach technical problems — from understanding the need to making the result dependable.</p></div></div>
+<div class="method reveal">
+<article class="method-card"><div class="method-num">MODULE 01</div><div class="method-symbol">01</div><h3>Understand</h3><p>Clarify the requirement, constraints and failure points before choosing a tool or architecture.</p></article>
+<article class="method-card"><div class="method-num">MODULE 02</div><div class="method-symbol">02</div><h3>Build</h3><p>Break work into small components and create a solution that can be tested and maintained.</p></article>
+<article class="method-card"><div class="method-num">MODULE 03</div><div class="method-symbol">03</div><h3>Automate</h3><p>Use scripts, version control and pipelines to make repeatable work consistent.</p></article>
+<article class="method-card"><div class="method-num">MODULE 04</div><div class="method-symbol">04</div><h3>Observe</h3><p>Check logs, metrics and behaviour; learn from failures and improve the workflow.</p></article>
+</div></div></section>
 
-<section class="section" id="capabilities">
- <div class="wrap">
-  <div class="section-top reveal"><div class="label">04 — Capabilities</div><div><h2 class="section-title">The tools behind the work.</h2><p class="section-intro">A developing technical toolkit across infrastructure, automation, monitoring and application development.</p></div></div>
-  <div class="capabilities reveal">
-   <article class="cap open"><div class="cap-head"><h3>Cloud & delivery</h3><button aria-label="Toggle details">−</button></div><div class="cap-body">AWS fundamentals: EC2, S3, IAM and VPC; Oracle Cloud Infrastructure; Git, GitHub, CI/CD concepts, Docker and container workflows.</div></article>
-   <article class="cap"><div class="cap-head"><h3>Linux & automation</h3><button aria-label="Toggle details">+</button></div><div class="cap-body">Ubuntu, Linux administration, Bash and Python scripting, command-line troubleshooting and repeatable task automation.</div></article>
-   <article class="cap"><div class="cap-head"><h3>Monitoring & reliability</h3><button aria-label="Toggle details">+</button></div><div class="cap-body">Prometheus, Grafana, CloudWatch fundamentals, application logs, system metrics and incident troubleshooting.</div></article>
-   <article class="cap"><div class="cap-head"><h3>Development & AI</h3><button aria-label="Toggle details">+</button></div><div class="cap-body">Python, Flask, React, JavaScript, OpenCV, YOLO and REST API fundamentals used in personal and academic projects.</div></article>
-  </div>
-  <div class="skill-tags reveal"><span>LINUX</span><span>DOCKER</span><span>GIT</span><span>GITHUB</span><span>PYTHON</span><span>BASH</span><span>AWS</span><span>OCI</span><span>CI/CD</span><span>PROMETHEUS</span><span>GRAFANA</span><span>FLASK</span><span>OPENCV</span></div>
- </div>
-</section>
+<section class="section" id="capabilities"><div class="wrap">
+<div class="section-top reveal"><div class="label">04 — Capabilities</div><div><h2 class="section-title">The tools behind the work.</h2><p class="section-intro">A developing technical toolkit across infrastructure, automation, monitoring and application development.</p></div></div>
+<div class="capabilities reveal">
+<article class="cap open"><div class="cap-head"><h3>Cloud & delivery</h3><button aria-label="Toggle details">−</button></div><div class="cap-body">AWS fundamentals: EC2, S3, IAM and VPC; Oracle Cloud Infrastructure; Git, GitHub, CI/CD concepts, Docker and container workflows.</div></article>
+<article class="cap"><div class="cap-head"><h3>Linux & automation</h3><button aria-label="Toggle details">+</button></div><div class="cap-body">Ubuntu, Linux administration, Bash and Python scripting, command-line troubleshooting and repeatable task automation.</div></article>
+<article class="cap"><div class="cap-head"><h3>Monitoring & reliability</h3><button aria-label="Toggle details">+</button></div><div class="cap-body">Prometheus, Grafana, CloudWatch fundamentals, application logs, system metrics and incident troubleshooting.</div></article>
+<article class="cap"><div class="cap-head"><h3>Development & AI</h3><button aria-label="Toggle details">+</button></div><div class="cap-body">Python, Flask, React, JavaScript, OpenCV, YOLO and REST API fundamentals used in personal and academic projects.</div></article>
+</div>
+<div class="skill-tags reveal"><span>LINUX</span><span>DOCKER</span><span>GIT</span><span>GITHUB</span><span>PYTHON</span><span>BASH</span><span>AWS</span><span>OCI</span><span>CI/CD</span><span>PROMETHEUS</span><span>GRAFANA</span><span>FLASK</span><span>OPENCV</span></div>
+</div></section>
 
-<section class="section" id="experience">
- <div class="wrap">
-  <div class="section-top reveal"><div class="label">05 — Experience</div><div><h2 class="section-title">Learning through practice.</h2><p class="section-intro">Internship experience and academic foundation.</p></div></div>
-  <div class="timeline reveal">
-   <article class="entry"><div class="entry-date">JANUARY 2026 — FEBRUARY 2026</div><h3>DevOps Intern · Technohacks Solutions Pvt. Ltd.</h3><p>Internship focused on practical DevOps workflows.</p><ul><li>Worked with Docker containerization and Git-based project tasks.</li><li>Practised core DevOps concepts and development workflows.</li></ul></article>
-  </div>
-  <div class="education reveal"><div><h3>Bachelor of Engineering — Electronics & Telecommunication</h3><p>Bharati Vidyapeeth’s College of Engineering, Lavale · Savitribai Phule Pune University</p></div><div class="year">2023 — 2027</div></div>
- </div>
-</section>
+<section class="section" id="experience"><div class="wrap">
+<div class="section-top reveal"><div class="label">05 — Experience</div><div><h2 class="section-title">Learning through practice.</h2><p class="section-intro">Internship experience and academic foundation.</p></div></div>
+<div class="timeline reveal"><article class="entry"><div class="entry-date">JANUARY 2026 — FEBRUARY 2026</div><h3>DevOps Intern · Technohacks Solutions Pvt. Ltd.</h3><p>Internship focused on practical DevOps workflows.</p><ul><li>Worked with Docker containerization and Git-based project tasks.</li><li>Practised core DevOps concepts and development workflows.</li></ul></article></div>
+<div class="education reveal"><div><h3>Bachelor of Engineering — Electronics & Telecommunication</h3><p>Bharati Vidyapeeth’s College of Engineering, Lavale · Savitribai Phule Pune University</p></div><div class="year">2023 — 2027</div></div>
+</div></section>
 
-<section class="section" id="credentials">
- <div class="wrap">
-  <div class="section-top reveal"><div class="label">06 — Credentials</div><div><h2 class="section-title">Certifications & learning.</h2></div></div>
-  <div class="credentials reveal">
-   <div class="credential"><strong>OCI Foundations Associate</strong><small>ORACLE</small></div>
-   <div class="credential"><strong>OCI DevOps Professional</strong><small>ORACLE</small></div>
-   <div class="credential"><strong>JPMorgan Chase Virtual Experience</strong><small>FORAGE</small></div>
-   <div class="credential"><strong>Deloitte Technology & Cyber Security</strong><small>FORAGE</small></div>
-  </div>
- </div>
-</section>
+<section class="section" id="credentials"><div class="wrap">
+<div class="section-top reveal"><div class="label">06 — Credentials</div><div><h2 class="section-title">Certifications & learning.</h2></div></div>
+<div class="credentials reveal"><div class="credential"><strong>OCI Foundations Associate</strong><small>ORACLE</small></div><div class="credential"><strong>OCI DevOps Professional</strong><small>ORACLE</small></div><div class="credential"><strong>JPMorgan Chase Virtual Experience</strong><small>FORAGE</small></div><div class="credential"><strong>Deloitte Technology & Cyber Security</strong><small>FORAGE</small></div></div>
+</div></section>
 
-<section class="contact" id="contact">
- <div class="wrap contact-grid">
-  <div><div class="label">07 — Contact</div><h2>Have a system<br>to build?</h2><p>I’m interested in DevOps and Cloud opportunities, internships and conversations around automation, infrastructure and reliable software delivery.</p></div>
-  <div class="contact-links">
-   <a href="https://www.linkedin.com/in/devendra-mandlik-42b60a1b8a/" target="_blank" rel="noopener">LinkedIn <span>↗</span></a>
-   <a href="https://github.com/devendramandlik30-del" target="_blank" rel="noopener">GitHub <span>↗</span></a>
-   <button class="copy-btn" id="copyLink">Copy portfolio link <span>↗</span></button>
-  </div>
- </div>
-</section>
+<section class="contact" id="contact"><div class="wrap contact-grid">
+<div><div class="label">07 — Contact</div><h2>Have a system<br>to build?</h2><p>I’m interested in DevOps and Cloud opportunities, internships and conversations around automation, infrastructure and reliable software delivery.</p></div>
+<div class="contact-links"><a href="https://www.linkedin.com/in/devendra-mandlik-42b60a1b8a/" target="_blank" rel="noopener">LinkedIn <span>↗</span></a><a href="https://github.com/devendramandlik30-del" target="_blank" rel="noopener">GitHub <span>↗</span></a><button class="copy-btn" id="copyLink">Copy portfolio link <span>↗</span></button></div>
+</div></section>
 </main>
 <footer><div class="wrap foot"><span>© <span id="year"></span> DEVENDRA MANDLIK</span><span>ENGINEERING · SYSTEMS · CONTINUOUS IMPROVEMENT</span><a href="#home">BACK TO TOP ↑</a></div></footer>
 <div class="toast" id="toast" role="status">Copied</div>
@@ -249,15 +106,15 @@ function toggleProject(item){const panel=document.getElementById(item.dataset.de
 document.querySelectorAll('.system').forEach(item=>{item.addEventListener('click',()=>toggleProject(item));item.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleProject(item);}});});
 document.querySelectorAll('.cap-head').forEach(head=>head.addEventListener('click',()=>{const cap=head.parentElement;cap.classList.toggle('open');head.querySelector('button').textContent=cap.classList.contains('open')?'−':'+';}));
 document.getElementById('year').textContent=new Date().getFullYear();
-document.getElementById('copyLink').addEventListener('click',async()=>{const toast=document.getElementById('toast');try{await navigator.clipboard.writeText(location.href);}catch(e){toast.textContent='Open this page in a secure browser to copy its link';}toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),2200);});
+document.getElementById('copyLink').addEventListener('click',async()=>{const toast=document.getElementById('toast');try{await navigator.clipboard.writeText(location.href);toast.textContent='Portfolio link copied';}catch(e){toast.textContent='Copy is available when hosted over HTTPS';}toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),2200);});
 const sectionObserver=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)document.querySelectorAll('.navlinks a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id));}),{rootMargin:'-35% 0px -55% 0px'});
 document.querySelectorAll('main section[id]').forEach(s=>sectionObserver.observe(s));
 </script>
-</body>
-</html>'''
+</body></html>'''
 
 out = Path("/mnt/data/devendra-alche-inspired-portfolio")
 out.mkdir(parents=True, exist_ok=True)
 p = out / "index.html"
 p.write_text(html, encoding="utf-8")
-print(f"Created {p} ({p.stat().st_size:,} bytes)")
+print(f"Created: {p}")
+print(f"Size: {p.stat().st_size:,} bytes")
