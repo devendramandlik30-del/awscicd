@@ -1,593 +1,363 @@
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SmartCity 3D | Digital Twin</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-:root {
-  --bg:#070b15;
-  --panel:rgba(12,20,36,.82);
-  --cyan:#54e5ff;
-  --blue:#438bff;
-  --purple:#9d7cff;
-  --green:#74f0b0;
-  --red:#ff647c;
-  --text:#edf5ff;
-  --muted:#8293ad;
-  --line:rgba(120,180,255,.15);
-}
-*{box-sizing:border-box}
-body{
-  margin:0;background:var(--bg);color:var(--text);
-  font-family:Manrope,sans-serif;overflow:hidden;
-}
-button{font:inherit}
-#cityCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:0}
-body:after{
- content:"";position:fixed;inset:0;pointer-events:none;z-index:1;
- background:linear-gradient(90deg,rgba(4,8,18,.78),transparent 40%,transparent 75%,rgba(4,8,18,.4)),
- linear-gradient(0deg,rgba(4,8,18,.8),transparent 35%);
-}
-.interface{position:relative;z-index:2;height:100vh;pointer-events:none}
-header{
- height:76px;display:flex;align-items:center;justify-content:space-between;
- padding:0 34px;border-bottom:1px solid var(--line);
- background:rgba(5,10,21,.55);backdrop-filter:blur(16px);
- pointer-events:auto;
-}
-.logo{font:700 19px 'Space Grotesk';letter-spacing:-1px}
-.logo span{color:var(--cyan)}
-.logo small{display:block;font:9px 'DM Mono';color:var(--muted);letter-spacing:2px;margin-top:3px}
-.header-right{display:flex;align-items:center;gap:25px}
-.live{font:10px 'DM Mono';color:var(--green);letter-spacing:1px}
-.live:before{content:"";display:inline-block;width:7px;height:7px;background:var(--green);border-radius:50%;margin-right:9px;box-shadow:0 0 12px var(--green)}
-.clock{font:11px 'DM Mono';color:#a9bad0}
-.layout{display:grid;grid-template-columns:260px 1fr 275px;height:calc(100vh - 76px);padding:20px;gap:16px}
-.panel{
- background:var(--panel);border:1px solid var(--line);
- border-radius:9px;backdrop-filter:blur(18px);
- pointer-events:auto;overflow:hidden;
- box-shadow:0 15px 55px rgba(0,0,0,.22);
-}
-.left-panel,.right-panel{padding:19px;display:flex;flex-direction:column;gap:19px}
-.panel-title{font:10px 'DM Mono';letter-spacing:1.8px;color:var(--muted);text-transform:uppercase}
-.city-name{font:600 24px 'Space Grotesk';margin-top:9px}
-.city-sub{font-size:10px;color:var(--muted);margin-top:4px}
-.divider{height:1px;background:var(--line)}
-.menu{display:grid;gap:7px}
-.menu button,.mode-btn{
- border:1px solid transparent;background:transparent;color:#9bacbf;
- padding:12px 11px;text-align:left;border-radius:5px;cursor:pointer;
- font-size:11px;transition:.25s;display:flex;align-items:center;gap:12px;
-}
-.menu button:hover,.menu button.active,.mode-btn.active{
- color:var(--cyan);background:rgba(84,229,255,.07);
- border-color:rgba(84,229,255,.18);
-}
-.menu button span{font-size:16px;width:19px}
-.system-status{display:grid;gap:13px}
-.status-row{display:flex;justify-content:space-between;font-size:10px;color:#a6b4c7}
-.status-row strong{font:10px 'DM Mono';color:var(--green)}
-.status-line{height:3px;background:#1b2a41;margin-top:7px;border-radius:5px;overflow:hidden}
-.status-line i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:5px}
-.center{position:relative;pointer-events:none;min-width:0}
-.scene-heading{position:absolute;top:8px;left:10px;z-index:2}
-.scene-heading h1{font:600 clamp(24px,3vw,42px)/1 'Space Grotesk';letter-spacing:-2px;margin:10px 0}
-.scene-heading p{font:9px 'DM Mono';letter-spacing:1px;color:var(--muted)}
-.scene-actions{position:absolute;bottom:12px;left:10px;display:flex;gap:7px;pointer-events:auto}
-.scene-actions button,.action-btn{
- background:rgba(12,24,43,.9);border:1px solid var(--line);
- border-radius:4px;padding:10px 13px;color:#b9d4e9;
- font:9px 'DM Mono';cursor:pointer;transition:.2s;
-}
-.scene-actions button:hover,.action-btn:hover{border-color:var(--cyan);color:var(--cyan)}
-.map-label{
- position:absolute;right:10px;top:10px;text-align:right;
- font:9px 'DM Mono';line-height:2;color:var(--muted)
-}
-.metric{border-bottom:1px solid var(--line);padding-bottom:14px}
-.metric:last-child{border:0}
-.metric-top{display:flex;justify-content:space-between;align-items:center}
-.metric-name{font-size:10px;color:#a7b8cc}
-.metric-icon{font-size:14px}
-.metric-value{font:600 25px 'Space Grotesk';margin-top:8px}
-.metric-value small{font:10px 'DM Mono';color:var(--muted)}
-.metric-change{font:9px 'DM Mono';color:var(--green);margin-top:4px}
-.chart{height:45px;margin-top:8px;display:flex;align-items:end;gap:4px}
-.chart i{flex:1;background:linear-gradient(0deg,#2677e7,#58e5ff);border-radius:2px 2px 0 0;opacity:.8}
-.event{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
-.event-dot{width:7px;height:7px;border-radius:50%;margin-top:5px;flex-shrink:0}
-.event strong{display:block;font-size:10px;font-weight:600}
-.event small{display:block;color:var(--muted);font:9px 'DM Mono';margin-top:4px}
-.event.warning .event-dot{background:var(--red);box-shadow:0 0 10px var(--red)}
-.event.info .event-dot{background:var(--cyan)}
-.event.success .event-dot{background:var(--green)}
-.bottom-strip{
- position:absolute;bottom:12px;right:12px;display:flex;gap:7px;
- pointer-events:auto;
-}
-.bottom-strip span{font:9px 'DM Mono';padding:8px 10px;border:1px solid var(--line);background:#0b1629d9;border-radius:4px;color:#9fb2c8}
-.selected-info{font-size:10px;color:var(--muted);line-height:1.8}
-.selected-info strong{color:var(--cyan)}
-.toast{
- position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
- padding:16px 22px;border:1px solid var(--cyan);border-radius:7px;
- background:#07172aeF;color:var(--cyan);font:11px 'DM Mono';
- opacity:0;transition:.3s;pointer-events:none;z-index:10;
-}
-.toast.show{opacity:1}
-@media(max-width:1000px){
- .layout{grid-template-columns:210px 1fr}.right-panel{display:none}
-}
-@media(max-width:650px){
- body{overflow:auto}
- .interface{height:auto;min-height:100vh}
- header{padding:0 16px;height:65px}
- .header-right{gap:8px}.clock{display:none}
- .layout{display:flex;flex-direction:column;height:auto;padding:12px}
- .left-panel{order:2}.center{height:65vh;min-height:420px;order:1}
- .left-panel{gap:14px}
- .menu{grid-template-columns:repeat(2,1fr)}
- .scene-heading h1{font-size:27px}
- .bottom-strip{display:none}
-}
-</style>
-</head>
-<body>
-<canvas id="cityCanvas"></canvas>
-
-<div class="interface">
-<header>
-  <div class="logo">SMART<span>CITY</span> 3D
-    <small>DIGITAL TWIN PLATFORM</small>
-  </div>
-  <div class="header-right">
-    <div class="live">SYSTEM ONLINE</div>
-    <div class="clock" id="clock">00:00:00</div>
-  </div>
-</header>
-
-<div class="layout">
-  <aside class="panel left-panel">
-    <div>
-      <div class="panel-title">City overview</div>
-      <div class="city-name">Neo Pune</div>
-      <div class="city-sub">FUTURE URBAN DISTRICT · INDIA</div>
-    </div>
-    <div class="divider"></div>
-
-    <div>
-      <div class="panel-title" style="margin-bottom:10px">City systems</div>
-      <div class="menu">
-        <button class="active" data-mode="all"><span>◈</span>All systems</button>
-        <button data-mode="traffic"><span>⌁</span>Traffic network</button>
-        <button data-mode="energy"><span>ϟ</span>Energy grid</button>
-        <button data-mode="water"><span>◉</span>Water supply</button>
-        <button data-mode="environment"><span>♧</span>Environment</button>
-      </div>
-    </div>
-
-    <div class="divider"></div>
-    <div>
-      <div class="panel-title" style="margin-bottom:15px">Infrastructure health</div>
-      <div class="system-status">
-        <div><div class="status-row"><span>Power grid</span><strong>98%</strong></div><div class="status-line"><i style="width:98%"></i></div></div>
-        <div><div class="status-row"><span>Water network</span><strong>91%</strong></div><div class="status-line"><i style="width:91%"></i></div></div>
-        <div><div class="status-row"><span>Connectivity</span><strong>96%</strong></div><div class="status-line"><i style="width:96%"></i></div></div>
-        <div><div class="status-row"><span>Waste management</span><strong>87%</strong></div><div class="status-line"><i style="width:87%"></i></div></div>
-      </div>
-    </div>
-
-    <div class="divider"></div>
-    <div>
-      <div class="panel-title" style="margin-bottom:10px">Simulation controls</div>
-      <button class="action-btn" id="pauseBtn">Ⅱ &nbsp; PAUSE SIMULATION</button>
-      <button class="action-btn" id="resetBtn" style="margin-left:5px">↻ RESET</button>
-    </div>
-  </aside>
-
-  <main class="center">
-    <div class="scene-heading">
-      <div class="panel-title">Live 3D environment / 001</div>
-      <h1>City in motion.</h1>
-      <p>INTERACTIVE DIGITAL TWIN · REAL-TIME SIMULATION</p>
-    </div>
-    <div class="map-label">LAT 18.5204° N<br>LON 73.8567° E<br>SECTOR 01 — CENTRAL</div>
-    <div class="scene-actions">
-      <button id="rotateBtn">◉ AUTO ROTATE: ON</button>
-      <button id="zoomBtn">＋ ZOOM IN</button>
-      <button id="emergencyBtn">⚠ SIMULATE ALERT</button>
-    </div>
-    <div class="bottom-strip">
-      <span>3D RENDER ACTIVE</span>
-      <span>FPS <b id="fps">60</b></span>
-      <span>OBJECTS <b id="objects">--</b></span>
-    </div>
-  </main>
-
-  <aside class="panel right-panel">
-    <div>
-      <div class="panel-title">Live city metrics</div>
-      <div style="font:600 18px 'Space Grotesk';margin-top:8px">City intelligence</div>
-    </div>
-    <div class="divider"></div>
-    <div class="metric">
-      <div class="metric-top"><span class="metric-name">TRAFFIC DENSITY</span><span class="metric-icon">🚘</span></div>
-      <div class="metric-value" id="traffic">64<small> / 100</small></div>
-      <div class="metric-change" id="trafficState">↑ Moderate congestion</div>
-      <div class="chart" id="trafficChart"></div>
-    </div>
-    <div class="metric">
-      <div class="metric-top"><span class="metric-name">ENERGY CONSUMPTION</span><span class="metric-icon">⚡</span></div>
-      <div class="metric-value" id="energy">4.8<small> MW</small></div>
-      <div class="metric-change">● Grid operating normally</div>
-      <div class="chart" id="energyChart"></div>
-    </div>
-    <div class="metric">
-      <div class="metric-top"><span class="metric-name">AIR QUALITY INDEX</span><span class="metric-icon">♧</span></div>
-      <div class="metric-value" id="air">72<small> AQI</small></div>
-      <div class="metric-change" id="airState">● Satisfactory</div>
-      <div class="chart" id="airChart"></div>
-    </div>
-    <div class="metric">
-      <div class="metric-top"><span class="metric-name">WATER RESERVE</span><span class="metric-icon">◉</span></div>
-      <div class="metric-value" id="water">86<small> %</small></div>
-      <div class="metric-change">● Supply stable</div>
-      <div class="chart" id="waterChart"></div>
-    </div>
-    <div class="divider"></div>
-    <div>
-      <div class="panel-title" style="margin-bottom:8px">City event stream</div>
-      <div id="events">
-        <div class="event success"><i class="event-dot"></i><div><strong>Power grid stable</strong><small>Central sector · just now</small></div></div>
-        <div class="event info"><i class="event-dot"></i><div><strong>Traffic monitoring active</strong><small>Zone 04 · 2 min ago</small></div></div>
-        <div class="event success"><i class="event-dot"></i><div><strong>Water network normal</strong><small>North sector · 5 min ago</small></div></div>
-      </div>
-    </div>
-  </aside>
-</div>
-<div class="toast" id="toast"></div>
-</div>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r152/three.min.js"></script>
 <script>
-const canvas=document.getElementById('cityCanvas');
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x070b15);
-scene.fog=new THREE.FogExp2(0x070b15,.013);
+async function loadThreeJS() {
+  const urls = [
+    "https://cdnjs.cloudflare.com/ajax/libs/three.js/r152/three.min.js",
+    "https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"
+  ];
 
-const camera=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,.1,300);
-camera.position.set(23,24,28);
-camera.lookAt(0,0,0);
-
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
-renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-
-scene.add(new THREE.AmbientLight(0x6e8bbd,1.5));
-const moon=new THREE.DirectionalLight(0x8bbcff,2.5);
-moon.position.set(-15,30,20);
-moon.castShadow=true;
-scene.add(moon);
-const neon=new THREE.PointLight(0x267dff,50,70);
-neon.position.set(0,10,0);
-scene.add(neon);
-
-const city=new THREE.Group();
-scene.add(city);
-
-const ground=new THREE.Mesh(
- new THREE.PlaneGeometry(100,100),
- new THREE.MeshStandardMaterial({color:0x0a1424,roughness:.9})
-);
-ground.rotation.x=-Math.PI/2;
-ground.position.y=-.1;
-ground.receiveShadow=true;
-city.add(ground);
-
-// Ground grid
-const grid=new THREE.GridHelper(100,50,0x164c79,0x10233b);
-grid.position.y=.01;
-city.add(grid);
-
-// Roads
-function road(x,z,w,d){
- const mesh=new THREE.Mesh(
-  new THREE.BoxGeometry(w,.08,d),
-  new THREE.MeshStandardMaterial({color:0x101d30,roughness:.8})
- );
- mesh.position.set(x,.02,z);
- city.add(mesh);
- const lineMat=new THREE.MeshBasicMaterial({color:0x2586d7});
- for(let i=-Math.floor(d/4);i<Math.floor(d/4);i++){
-  const line=new THREE.Mesh(new THREE.BoxGeometry(.08,.02,1.3),lineMat);
-  line.position.set(x,.08,z+i*4);
-  city.add(line);
- }
-}
-road(0,0,8,85);
-road(0,0,85,8);
-road(-20,0,4,85);
-road(20,0,4,85);
-road(0,-20,85,4);
-road(0,20,85,4);
-
-// Buildings
-const buildings=[];
-const buildingColors=[0x132c4a,0x182943,0x1b3152,0x10243e,0x202b4a];
-const windowMat=new THREE.MeshBasicMaterial({color:0x51dfff});
-for(let x=-38;x<=38;x+=6){
- for(let z=-38;z<=38;z+=6){
-  if(Math.abs(x)<7 || Math.abs(z)<7)continue;
-  if(Math.random()<.18)continue;
-  const h=3+Math.random()*13;
-  const w=2.5+Math.random()*1.5;
-  const geo=new THREE.BoxGeometry(w,h,w);
-  const mat=new THREE.MeshStandardMaterial({
-   color:buildingColors[Math.floor(Math.random()*buildingColors.length)],
-   metalness:.55,roughness:.35
-  });
-  const b=new THREE.Mesh(geo,mat);
-  b.position.set(x,h/2,z);
-  b.castShadow=true;b.receiveShadow=true;
-  city.add(b);buildings.push(b);
-
-  // Roof antenna
-  if(h>10){
-   const antenna=new THREE.Mesh(
-    new THREE.CylinderGeometry(.04,.07,1.5,6),
-    new THREE.MeshBasicMaterial({color:0x53dfff})
-   );
-   antenna.position.set(x,h+.75,z);
-   city.add(antenna);
+  for (const url of urls) {
+    try {
+      await new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = url;
+        script.onload = resolve;
+        script.onerror = () => {
+          script.remove();
+          reject(new Error(`Failed to load ${url}`));
+        };
+        document.head.appendChild(script);
+      });
+      if (window.THREE) return true;
+    } catch (e) {
+      console.warn(e.message);
+    }
   }
+  return false;
+}
 
-  // Glowing windows
-  const floors=Math.floor(h/1.6);
-  for(let f=0;f<floors;f++){
-   for(let side=-1;side<=1;side+=2){
-    const win=new THREE.Mesh(
-     new THREE.BoxGeometry(.32,.35,.035),
-     new THREE.MeshBasicMaterial({
-      color:Math.random()>.35?0x47bce8:0x8276ff,
-      transparent:true,opacity:.65
-     })
+async function startCity() {
+  const loaded = await loadThreeJS();
+
+  if (!loaded) {
+    const center = document.querySelector(".center") || document.body;
+    center.insertAdjacentHTML(
+      "beforeend",
+      '<div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#54e5ff;text-align:center;font:12px monospace">3D ENGINE COULD NOT LOAD<br>CHECK YOUR INTERNET CONNECTION</div>'
     );
-    win.position.set(x+side*(w/2+.02),.8+f*1.5,z);
-    city.add(win);
-   }
+    return;
   }
- }
-}
 
-// Park areas
-function park(x,z){
- const base=new THREE.Mesh(
-  new THREE.BoxGeometry(9,.12,9),
-  new THREE.MeshStandardMaterial({color:0x102d35})
- );
- base.position.set(x,.05,z);city.add(base);
- for(let i=0;i<9;i++){
-  const tree=new THREE.Group();
-  const trunk=new THREE.Mesh(
-   new THREE.CylinderGeometry(.12,.18,1,7),
-   new THREE.MeshStandardMaterial({color:0x76563c})
+  const canvas = document.getElementById("cityCanvas");
+  if (!canvas) {
+    console.error('Canvas element "#cityCanvas" not found.');
+    return;
+  }
+
+  const THREE = window.THREE;
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x070b15);
+  scene.fog = new THREE.Fog(0x070b15, 65, 150);
+
+  const camera = new THREE.PerspectiveCamera(
+    48, innerWidth / innerHeight, 0.1, 300
   );
-  trunk.position.y=.5;tree.add(trunk);
-  const crown=new THREE.Mesh(
-   new THREE.IcosahedronGeometry(.7,1),
-   new THREE.MeshStandardMaterial({color:0x176c60,roughness:.9})
-  );
-  crown.position.y=1.35;tree.add(crown);
-  tree.position.set(x+(Math.random()-.5)*7,.1,z+(Math.random()-.5)*7);
-  city.add(tree);
- }
-}
-park(-13,-13);park(13,13);park(-13,13);park(13,-13);
+  camera.position.set(48, 48, 58);
+  camera.lookAt(0, 4, 0);
 
-// Vehicles
-const vehicles=[];
-const vehicleColors=[0x43dfff,0x9b7cff,0x62f2b2,0xffbd70];
-for(let i=0;i<22;i++){
- const car=new THREE.Group();
- const body=new THREE.Mesh(
-  new THREE.BoxGeometry(.75,.38,1.35),
-  new THREE.MeshStandardMaterial({
-   color:vehicleColors[i%vehicleColors.length],
-   metalness:.65,roughness:.25,emissive:vehicleColors[i%vehicleColors.length],
-   emissiveIntensity:.22
-  })
- );
- body.position.y=.35;car.add(body);
- const roof=new THREE.Mesh(
-  new THREE.BoxGeometry(.55,.28,.65),
-  new THREE.MeshStandardMaterial({color:0x172d4b,metalness:.6})
- );
- roof.position.set(0,.64,-.08);car.add(roof);
- const light=new THREE.PointLight(0x48dfff,1.2,4);
- light.position.set(0,.3,-.8);car.add(light);
- car.userData={speed:.025+Math.random()*.035,offset:Math.random()*85,lane:i%2?1:-1};
- city.add(car);vehicles.push(car);
-}
-
-// Street lamps
-for(let x=-35;x<=35;x+=10){
- for(let z=-35;z<=35;z+=10){
-  if(Math.abs(x)<8&&Math.abs(z)<8)continue;
-  const pole=new THREE.Mesh(
-   new THREE.CylinderGeometry(.045,.07,2.4,7),
-   new THREE.MeshStandardMaterial({color:0x55718e,metalness:.8})
-  );
-  pole.position.set(x,1.2,z);city.add(pole);
-  const lamp=new THREE.Mesh(
-   new THREE.SphereGeometry(.13,8,8),
-   new THREE.MeshBasicMaterial({color:0x6ceaff})
-  );
-  lamp.position.set(x,2.45,z);city.add(lamp);
- }
-}
-
-// Selection
-const raycaster=new THREE.Raycaster();
-const pointer=new THREE.Vector2();
-let selected=null;
-let running=true,autoRotate=true,zoom=1;
-const toast=document.getElementById('toast');
-let toastTimer;
-function notify(msg){
- toast.textContent=msg;toast.classList.add('show');
- clearTimeout(toastTimer);
- toastTimer=setTimeout(()=>toast.classList.remove('show'),2200);
-}
-canvas.addEventListener('click',e=>{
- pointer.x=e.clientX/innerWidth*2-1;
- pointer.y=-(e.clientY/innerHeight)*2+1;
- raycaster.setFromCamera(pointer,camera);
- const hits=raycaster.intersectObjects(buildings);
- if(hits.length){
-  selected=hits[0].object;
-  const p=selected.position;
-  document.querySelector('.city-name').textContent='Building selected';
-  document.querySelector('.city-sub').textContent=
-   `SECTOR OBJECT · HEIGHT ${selected.geometry.parameters.height.toFixed(1)} M`;
-  notify('Building selected · Infrastructure details loaded');
- }
-});
-
-// Chart generator
-function makeChart(id){
- const el=document.getElementById(id);
- for(let i=0;i<14;i++){
-  const bar=document.createElement('i');
-  bar.style.height=(20+Math.random()*80)+'%';
-  el.appendChild(bar);
- }
-}
-['trafficChart','energyChart','airChart','waterChart'].forEach(makeChart);
-
-function updateCharts(){
- ['trafficChart','energyChart','airChart','waterChart'].forEach(id=>{
-  const bars=document.getElementById(id).children;
-  for(const bar of bars)bar.style.height=(20+Math.random()*80)+'%';
- });
-}
-function updateMetrics(){
- const t=55+Math.floor(Math.random()*24);
- const e=(4.2+Math.random()*1.2).toFixed(1);
- const a=65+Math.floor(Math.random()*18);
- const w=82+Math.floor(Math.random()*12);
- document.getElementById('traffic').innerHTML=t+'<small> / 100</small>';
- document.getElementById('energy').innerHTML=e+'<small> MW</small>';
- document.getElementById('air').innerHTML=a+'<small> AQI</small>';
- document.getElementById('water').innerHTML=w+'<small> %</small>';
- document.getElementById('trafficState').textContent=t>70?'↑ Heavy congestion':'↑ Moderate congestion';
- document.getElementById('airState').textContent=a>75?'● Moderate air quality':'● Satisfactory';
- updateCharts();
-}
-setInterval(updateMetrics,3000);
-
-// Menu filtering
-document.querySelectorAll('.menu button').forEach(btn=>{
- btn.addEventListener('click',()=>{
-  document.querySelectorAll('.menu button').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-  const mode=btn.dataset.mode;
-  buildings.forEach(b=>{
-   b.material.transparent=mode!=='all';
-   b.material.opacity=mode==='all'||mode==='energy'?1:mode==='traffic'?.45:.7;
-   b.material.emissive=new THREE.Color(
-    mode==='traffic'?0x102a50:
-    mode==='energy'?0x8a6220:
-    mode==='water'?0x125d8c:
-    mode==='environment'?0x126044:0x000000
-   );
-   b.material.emissiveIntensity=mode==='all'?.1:.35;
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: true,
+    alpha: false
   });
-  notify(mode.toUpperCase()+' LAYER ENABLED');
- });
-});
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-// Simulation controls
-document.getElementById('pauseBtn').onclick=()=>{
- running=!running;
- document.getElementById('pauseBtn').textContent=running?'Ⅱ PAUSE SIMULATION':'▶ RESUME SIMULATION';
- notify(running?'Simulation resumed':'Simulation paused');
-};
-document.getElementById('resetBtn').onclick=()=>{
- vehicles.forEach(v=>v.userData.offset=Math.random()*85);
- camera.position.set(23,24,28);zoom=1;
- notify('Simulation reset');
-};
-document.getElementById('rotateBtn').onclick=()=>{
- autoRotate=!autoRotate;
- document.getElementById('rotateBtn').textContent=autoRotate?'◉ AUTO ROTATE: ON':'◉ AUTO ROTATE: OFF';
-};
-document.getElementById('zoomBtn').onclick=()=>{
- zoom=zoom===1?1.35:zoom===1.35?1.7:1;
- notify('Camera zoom updated');
-};
-document.getElementById('emergencyBtn').onclick=()=>{
- const events=document.getElementById('events');
- const event=document.createElement('div');
- event.className='event warning';
- event.innerHTML='<i class="event-dot"></i><div><strong>Emergency alert simulated</strong><small>Central sector · just now</small></div>';
- events.prepend(event);
- notify('⚠ Emergency response simulation triggered');
-};
+  scene.add(new THREE.AmbientLight(0x8ba9d5, 1.6));
 
-// Clock
-function clock(){
- document.getElementById('clock').textContent=new Date().toLocaleTimeString('en-GB');
-}
-setInterval(clock,1000);clock();
+  const sun = new THREE.DirectionalLight(0x9acaff, 3);
+  sun.position.set(-25, 50, 20);
+  sun.castShadow = true;
+  scene.add(sun);
 
-// Camera and rendering
-let angle=0;
-let dragging=false,lastX=0,lastY=0,rotX=0,rotY=0;
-canvas.addEventListener('pointerdown',e=>{
- dragging=true;lastX=e.clientX;lastY=e.clientY;
- canvas.setPointerCapture(e.pointerId);
-});
-canvas.addEventListener('pointerup',()=>dragging=false);
-canvas.addEventListener('pointermove',e=>{
- if(!dragging)return;
- rotY+=(e.clientX-lastX)*.006;
- rotX+=(e.clientY-lastY)*.004;
- rotX=Math.max(-.5,Math.min(.5,rotX));
- lastX=e.clientX;lastY=e.clientY;
-});
-function animate(){
- requestAnimationFrame(animate);
- if(running){
-  if(autoRotate)angle+=.0008;
-  vehicles.forEach(v=>{
-   v.userData.offset+=v.userData.speed;
-   const z=(v.userData.offset%85)-42;
-   v.position.set(v.userData.lane*1.6,.1,z);
-   v.rotation.y=0;
+  const blueLight = new THREE.PointLight(0x168aff, 110, 90);
+  blueLight.position.set(0, 20, 0);
+  scene.add(blueLight);
+
+  const purpleLight = new THREE.PointLight(0x8c4cff, 90, 80);
+  purpleLight.position.set(-25, 12, -20);
+  scene.add(purpleLight);
+
+  const city = new THREE.Group();
+  scene.add(city);
+
+  // Ground
+  const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(120, 120),
+    new THREE.MeshStandardMaterial({ color: 0x0b1425, roughness: 0.8 })
+  );
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = -0.2;
+  ground.receiveShadow = true;
+  city.add(ground);
+
+  // Ground grid
+  const grid = new THREE.GridHelper(120, 60, 0x1b79a9, 0x10243b);
+  grid.position.y = -0.1;
+  city.add(grid);
+
+  // Helper to check if a point is on any road
+  function isOnRoad(x, z, padding = 0) {
+    if (Math.abs(x) < 5 + padding || Math.abs(z) < 5 + padding) return true;
+    if (Math.abs(Math.abs(x) - 25) < 2.5 + padding) return true;
+    if (Math.abs(Math.abs(z) - 25) < 2.5 + padding) return true;
+    return false;
+  }
+
+  // Main roads (with yOffset to prevent z-fighting)
+  const roadMat = new THREE.MeshStandardMaterial({ color: 0x17243a, roughness: 0.8 });
+  const markingMat = new THREE.MeshBasicMaterial({ color: 0x52dfff });
+
+  function createRoad(x, z, width, depth, yOffset = 0) {
+    const road = new THREE.Mesh(
+      new THREE.BoxGeometry(width, 0.15, depth),
+      roadMat
+    );
+    road.position.set(x, yOffset, z);
+    road.receiveShadow = true;
+    city.add(road);
+
+    const markings = new THREE.Group();
+    const isHorizontal = width > depth;
+    const length = isHorizontal ? width : depth;
+
+    for (let i = -length / 2 + 2; i < length / 2 - 2; i += 5) {
+      const geom = isHorizontal
+        ? new THREE.BoxGeometry(2, 0.025, 0.12)
+        : new THREE.BoxGeometry(0.12, 0.025, 2);
+      const line = new THREE.Mesh(geom, markingMat);
+      line.position.set(isHorizontal ? i : 0, 0.09 + yOffset, isHorizontal ? 0 : i);
+      markings.add(line);
+    }
+
+    markings.position.set(x, 0, z);
+    city.add(markings);
+  }
+
+  createRoad(0, 0, 10, 110, 0);
+  createRoad(0, 0, 110, 10, 0.005);
+  createRoad(-25, 0, 5, 110, 0);
+  createRoad(25, 0, 5, 110, 0);
+  createRoad(0, -25, 110, 5, 0.005);
+  createRoad(0, 25, 110, 5, 0.005);
+
+  // Buildings and windows
+  const buildings = [];
+  const cars = [];
+  const colors = [0x16385d, 0x1b3154, 0x25345b, 0x123f57, 0x26305a];
+
+  // Shared geometries & materials for better performance
+  const windowGeom = new THREE.BoxGeometry(0.06, 0.45, 0.45);
+  const windowMatCyan = new THREE.MeshBasicMaterial({ color: 0x4ce6ff });
+  const windowMatPurple = new THREE.MeshBasicMaterial({ color: 0x9b7cff });
+  const beaconGeom = new THREE.SphereGeometry(0.25, 8, 8);
+  const beaconMat = new THREE.MeshBasicMaterial({ color: 0x48cfff });
+
+  for (let x = -48; x <= 48; x += 7) {
+    for (let z = -48; z <= 48; z += 7) {
+      if (isOnRoad(x, z, 3)) continue;
+      if (Math.random() < 0.15) continue;
+
+      const width = 3 + Math.random() * 2;
+      const height = 5 + Math.random() * 22;
+      const depth = 3 + Math.random() * 2;
+
+      const building = new THREE.Mesh(
+        new THREE.BoxGeometry(width, height, depth),
+        new THREE.MeshStandardMaterial({
+          color: colors[Math.floor(Math.random() * colors.length)],
+          metalness: 0.55,
+          roughness: 0.3,
+          emissive: 0x071b38,
+          emissiveIntensity: 0.5
+        })
+      );
+
+      building.position.set(x, height / 2, z);
+      building.castShadow = true;
+      building.receiveShadow = true;
+      city.add(building);
+      buildings.push(building);
+
+      // Glowing windows flat against the ±X faces
+      const floors = Math.floor(height / 2);
+      for (let f = 0; f < floors; f++) {
+        for (const side of [-1, 1]) {
+          const windowMesh = new THREE.Mesh(
+            windowGeom,
+            Math.random() > 0.5 ? windowMatCyan : windowMatPurple
+          );
+          windowMesh.position.set(
+            x + side * (width / 2 + 0.03),
+            1.2 + f * 1.7,
+            z
+          );
+          city.add(windowMesh);
+        }
+      }
+
+      // Lightweight rooftop beacon instead of PointLight
+      if (height > 16) {
+        const beacon = new THREE.Mesh(beaconGeom, beaconMat);
+        beacon.position.set(x, height + 0.4, z);
+        city.add(beacon);
+      }
+    }
+  }
+
+  // Animated vehicles
+  const carColors = [0x52e5ff, 0x987cff, 0x68f2b5, 0xffb96b];
+  const carBodyGeom = new THREE.BoxGeometry(0.9, 0.5, 1.8);
+  const carRoofGeom = new THREE.BoxGeometry(0.65, 0.3, 0.8);
+  const carRoofMat = new THREE.MeshStandardMaterial({ color: 0x172c48 });
+
+  for (let i = 0; i < 28; i++) {
+    const car = new THREE.Group();
+    const body = new THREE.Mesh(
+      carBodyGeom,
+      new THREE.MeshStandardMaterial({
+        color: carColors[i % carColors.length],
+        emissive: carColors[i % carColors.length],
+        emissiveIntensity: 0.4,
+        metalness: 0.7
+      })
+    );
+    body.position.y = 0.45;
+    car.add(body);
+
+    const roof = new THREE.Mesh(carRoofGeom, carRoofMat);
+    roof.position.y = 0.82;
+    car.add(roof);
+
+    const dir = i % 2 === 0 ? 1 : -1;
+    car.userData = {
+      offset: Math.random() * 110,
+      speed: (0.15 + Math.random() * 0.12) * dir,
+      lane: dir * 2.2
+    };
+
+    city.add(car);
+    cars.push(car);
+  }
+
+  // Trees (avoiding roads)
+  const trunkGeom = new THREE.CylinderGeometry(0.12, 0.2, 1.4, 8);
+  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x79533b });
+  const leavesGeom = new THREE.SphereGeometry(0.85, 10, 10);
+  const leavesMat = new THREE.MeshStandardMaterial({ color: 0x167d69, emissive: 0x062e27 });
+
+  let placedTrees = 0;
+  let attempts = 0;
+  while (placedTrees < 35 && attempts < 200) {
+    attempts++;
+    const tx = (Math.random() - 0.5) * 90;
+    const tz = (Math.random() - 0.5) * 90;
+    if (isOnRoad(tx, tz, 1.5)) continue;
+
+    const tree = new THREE.Group();
+    const trunk = new THREE.Mesh(trunkGeom, trunkMat);
+    trunk.position.y = 0.7;
+    tree.add(trunk);
+
+    const leaves = new THREE.Mesh(leavesGeom, leavesMat);
+    leaves.position.y = 1.8;
+    tree.add(leaves);
+
+    tree.position.set(tx, 0, tz);
+    city.add(tree);
+    placedTrees++;
+  }
+
+  // Update object counter once (no need to do it every frame)
+  const objectsEl = document.getElementById("objects");
+  if (objectsEl) {
+    objectsEl.textContent = buildings.length + cars.length;
+  }
+
+  // Camera & UI controls
+  let targetX = 0;
+  let targetY = 0;
+  let currentX = 0;
+  let currentY = 0;
+  let zoom = 1;
+  let rotating = true;
+  let paused = false;
+  let angle = 0;
+
+  canvas.addEventListener("pointermove", e => {
+    targetX = (e.clientX / innerWidth - 0.5) * 0.45;
+    targetY = (e.clientY / innerHeight - 0.5) * 0.2;
   });
- }
- const radius=38/zoom;
- camera.position.x=Math.sin(angle+rotY)*radius;
- camera.position.z=Math.cos(angle+rotY)*radius;
- camera.position.y=24+rotX*10;
- camera.lookAt(0,0,0);
- renderer.render(scene,camera);
- document.getElementById('objects').textContent=buildings.length+vehicles.length;
-}
-animate();
 
-addEventListener('resize',()=>{
- camera.aspect=innerWidth/innerHeight;
- camera.updateProjectionMatrix();
- renderer.setSize(innerWidth,innerHeight);
-});
+  const rotateBtn = document.getElementById("rotateBtn");
+  if (rotateBtn) {
+    rotateBtn.onclick = () => {
+      rotating = !rotating;
+      rotateBtn.textContent = rotating ? "◉ AUTO ROTATE: ON" : "◉ AUTO ROTATE: OFF";
+    };
+  }
+
+  const zoomBtn = document.getElementById("zoomBtn");
+  if (zoomBtn) {
+    zoomBtn.onclick = () => {
+      zoom = zoom === 1 ? 1.25 : zoom === 1.25 ? 1.5 : 1;
+    };
+  }
+
+  const pauseBtn = document.getElementById("pauseBtn");
+  if (pauseBtn) {
+    pauseBtn.onclick = () => {
+      paused = !paused;
+      pauseBtn.textContent = paused ? "▶ RESUME SIMULATION" : "Ⅱ PAUSE SIMULATION";
+    };
+  }
+
+  const resetBtn = document.getElementById("resetBtn");
+  if (resetBtn) {
+    resetBtn.onclick = () => {
+      angle = 0;
+      zoom = 1;
+      targetX = 0;
+      targetY = 0;
+    };
+  }
+
+  function animate() {
+    requestAnimationFrame(animate);
+
+    currentX += (targetX - currentX) * 0.025;
+    currentY += (targetY - currentY) * 0.025;
+
+    if (!paused) {
+      if (rotating) angle += 0.0008;
+
+      cars.forEach(car => {
+        car.userData.offset = (car.userData.offset + car.userData.speed + 110) % 110;
+        const z = car.userData.offset - 55;
+        car.position.set(car.userData.lane, 0, z);
+      });
+    }
+
+    const radius = 70 / zoom;
+    camera.position.set(
+      Math.sin(angle + currentX) * radius,
+      43 + currentY * 20,
+      Math.cos(angle + currentX) * radius
+    );
+    camera.lookAt(0, 5, 0);
+
+    renderer.render(scene, camera);
+  }
+
+  animate();
+
+  window.addEventListener("resize", () => {
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight);
+  });
+}
+
+startCity();
 </script>
-</body>
-</html>
