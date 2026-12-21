@@ -1,102 +1,593 @@
-from pathlib import Path
 
-html = r'''<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#080b12">
-<title>Devendra Mandlik — Cloud & DevOps Engineer</title>
+<title>SmartCity 3D | Digital Twin</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#080b12;--panel:#101621;--text:#f3f5f7;--muted:#9aa7b7;--line:rgba(255,255,255,.12);--cyan:#69e4ff;--violet:#9b8cff;--lime:#c8ff72}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:Manrope, sans-serif;overflow-x:hidden}a{color:inherit;text-decoration:none}button{font:inherit}
-#scene{position:fixed;inset:0;z-index:-2;opacity:.92}.noise{position:fixed;inset:0;pointer-events:none;z-index:5;opacity:.055;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E")}
-.wrap{width:min(1180px,calc(100% - 48px));margin:auto}.topbar{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:relative;z-index:10}.brand{font:700 17px 'Space Grotesk';letter-spacing:-.06em}.brand span{color:var(--cyan)}.nav{display:flex;gap:30px;font-size:12px;color:#bdc6d1}.nav a:hover{color:var(--cyan)}.availability{font:11px 'DM Mono';color:var(--lime);display:flex;align-items:center;gap:9px}.dot{width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 14px var(--lime)}
-.hero{min-height:760px;display:grid;grid-template-columns:1.12fr .88fr;align-items:center;gap:30px;padding:85px 0 100px;position:relative}.eyebrow{font:11px 'DM Mono';letter-spacing:.17em;text-transform:uppercase;color:var(--cyan);display:flex;gap:12px;align-items:center}.eyebrow:before{content:"";width:30px;height:1px;background:var(--cyan)}h1{font:600 clamp(58px,8vw,112px)/.94 'Space Grotesk';letter-spacing:-.085em;margin:28px 0 25px;max-width:750px}h1 em{font-style:normal;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.72)}.hero-copy{max-width:520px;color:var(--muted);font-size:15px;line-height:1.9}.hero-actions{display:flex;gap:14px;align-items:center;margin-top:35px}.btn{border:1px solid var(--line);padding:14px 20px;border-radius:4px;font-size:12px;font-weight:700;transition:.25s}.btn.primary{background:var(--cyan);color:#061018;border-color:var(--cyan)}.btn:hover{transform:translateY(-4px);box-shadow:0 12px 35px #69e4ff20}.hero-meta{display:flex;gap:35px;margin-top:70px}.meta strong{display:block;font:600 24px 'Space Grotesk'}.meta small{color:var(--muted);font:10px 'DM Mono';text-transform:uppercase;letter-spacing:.1em}
-.visual{height:550px;position:relative;perspective:1000px;display:grid;place-items:center}.orb{position:absolute;width:330px;height:330px;border-radius:50%;background:radial-gradient(circle at 32% 25%,#c3f7ff 0,#69e4ff 8%,#3c6fc9 34%,#171b4b 67%,#090c19 76%);box-shadow:inset -25px -35px 70px #02040c, inset 12px 12px 35px #ffffff60,0 0 100px #4e8eff42;animation:float 7s ease-in-out infinite;transform-style:preserve-3d}.orb:after{content:"";position:absolute;inset:-32px;border:1px solid #75dfff70;border-radius:50%;transform:rotateX(72deg) rotateZ(-25deg);box-shadow:0 0 25px #69e4ff20}.ring{position:absolute;width:450px;height:180px;border:1px solid #a0a8ff80;border-radius:50%;transform:rotate(-28deg) rotateX(65deg);animation:orbit 14s linear infinite}.ring.r2{width:510px;height:220px;transform:rotate(45deg) rotateX(68deg);border-color:#69e4ff50;animation-direction:reverse}.satellite{position:absolute;width:75px;height:75px;border:1px solid #ffffff55;background:linear-gradient(135deg,#ffffff20,#ffffff03);backdrop-filter:blur(10px);border-radius:18px;display:grid;place-items:center;color:var(--cyan);font:22px 'DM Mono';box-shadow:0 15px 45px #0008;animation:float 5s ease-in-out infinite}.satellite.s1{top:70px;right:8%;animation-delay:-1s}.satellite.s2{bottom:85px;left:3%;animation-delay:-3s;color:var(--lime)}.satellite.s3{top:45%;right:0;animation-delay:-2s;color:var(--violet)}.visual-label{position:absolute;bottom:25px;right:5px;font:10px 'DM Mono';color:#7f8a9b;letter-spacing:.12em}
-@keyframes float{0%,100%{translate:0 0;rotate:0deg}50%{translate:0 -18px;rotate:4deg}}@keyframes orbit{to{transform:rotate(332deg) rotateX(65deg)}}
-.section{padding:115px 0;border-top:1px solid var(--line)}.section-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:55px}.kicker{font:10px 'DM Mono';color:var(--cyan);letter-spacing:.16em;text-transform:uppercase}.section h2{font:500 clamp(38px,5vw,64px)/1.05 'Space Grotesk';letter-spacing:-.065em;margin:14px 0 0}.section-intro{max-width:310px;color:var(--muted);font-size:12px;line-height:1.8}
-.project{display:grid;grid-template-columns:70px 1fr 190px 25px;gap:20px;align-items:center;padding:28px 0;border-top:1px solid var(--line);transition:.3s}.project:last-child{border-bottom:1px solid var(--line)}.project:hover{padding-left:12px;background:linear-gradient(90deg,#69e4ff0a,transparent)}.num{font:12px 'DM Mono';color:var(--cyan)}.project h3{font:600 22px 'Space Grotesk';margin:0 0 7px}.project p{font-size:12px;color:var(--muted);margin:0;line-height:1.7}.tags{display:flex;flex-wrap:wrap;gap:6px}.tag{border:1px solid var(--line);padding:6px 8px;border-radius:3px;font:9px 'DM Mono';color:#aeb9c7}.arrow{color:var(--cyan);font-size:22px;transition:.25s}.project:hover .arrow{transform:translate(4px,-4px)}
-.method{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line)}.step{padding:28px 22px;min-height:210px;border-right:1px solid var(--line);position:relative;overflow:hidden}.step:last-child{border:0}.step:after{content:"";position:absolute;width:120px;height:120px;border:1px solid #69e4ff30;border-radius:50%;right:-65px;bottom:-65px;transition:.5s}.step:hover:after{transform:scale(1.8);border-color:#69e4ff90}.step small{font:10px 'DM Mono';color:var(--cyan)}.step h3{font:600 19px 'Space Grotesk';margin:36px 0 10px}.step p{font-size:11px;line-height:1.8;color:var(--muted);margin:0}
-.skills-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.skill-card{background:linear-gradient(135deg,#ffffff0a,#ffffff02);border:1px solid var(--line);padding:22px;border-radius:5px;transition:.3s}.skill-card:hover{border-color:#69e4ff70;transform:translateY(-5px)}.skill-card h3{font:600 16px 'Space Grotesk';margin:0 0 14px}.skill-card p{font-size:11px;line-height:2;color:var(--muted);margin:0}
-.timeline{display:grid;grid-template-columns:180px 1fr;gap:25px;padding:30px 0;border-top:1px solid var(--line)}.timeline:last-child{border-bottom:1px solid var(--line)}.timeline time{font:10px 'DM Mono';color:var(--cyan)}.timeline h3{font:600 19px 'Space Grotesk';margin:0 0 6px}.timeline p{font-size:12px;color:var(--muted);line-height:1.8;margin:0}
-.contact{padding:100px 0 80px;text-align:center}.contact h2{font:600 clamp(48px,8vw,100px)/.98 'Space Grotesk';letter-spacing:-.08em;margin:22px auto;max-width:850px}.contact h2 span{color:var(--cyan)}.contact p{color:var(--muted);font-size:13px}.contact-links{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:35px}.footer{border-top:1px solid var(--line);padding:25px 0;display:flex;justify-content:space-between;color:#7f8a9b;font:10px 'DM Mono'}
-.reveal{opacity:0;transform:translateY(25px);transition:opacity .8s ease,transform .8s ease}.reveal.visible{opacity:1;transform:translateY(0)}.cursor-glow{position:fixed;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,#69e4ff0d,transparent 70%);pointer-events:none;z-index:-1;transform:translate(-50%,-50%)}
-@media(max-width:800px){.nav{display:none}.hero{grid-template-columns:1fr;padding:75px 0 50px;min-height:auto}.visual{height:420px;grid-row:1}.orb{width:240px;height:240px}.ring{width:340px}.ring.r2{width:390px}.hero-copy{font-size:13px}.hero-meta{margin-top:45px}.section{padding:80px 0}.section-head{display:block}.section-intro{margin-top:18px}.project{grid-template-columns:35px 1fr 20px}.project .tags{grid-column:2}.project .arrow{grid-column:3;grid-row:1}.method{grid-template-columns:1fr 1fr}.step:nth-child(2){border-right:0}.step:nth-child(-n+2){border-bottom:1px solid var(--line)}.skills-grid{grid-template-columns:1fr 1fr}.timeline{grid-template-columns:1fr;gap:12px}.footer{gap:12px;flex-wrap:wrap}}
-@media(max-width:480px){.wrap{width:calc(100% - 34px)}.topbar{height:68px}.availability{font-size:9px}.hero{padding-top:45px}h1{font-size:60px}.visual{height:340px}.orb{width:190px;height:190px}.ring{width:280px;height:120px}.ring.r2{width:320px}.satellite{width:55px;height:55px;font-size:16px}.hero-meta{gap:20px}.meta strong{font-size:20px}.method,.skills-grid{grid-template-columns:1fr}.step{border-right:0!important;border-bottom:1px solid var(--line)}.step:last-child{border-bottom:0}.project h3{font-size:17px}.contact{padding:75px 0}.contact h2{font-size:52px}}
+:root {
+  --bg:#070b15;
+  --panel:rgba(12,20,36,.82);
+  --cyan:#54e5ff;
+  --blue:#438bff;
+  --purple:#9d7cff;
+  --green:#74f0b0;
+  --red:#ff647c;
+  --text:#edf5ff;
+  --muted:#8293ad;
+  --line:rgba(120,180,255,.15);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Manrope,sans-serif;overflow:hidden;
+}
+button{font:inherit}
+#cityCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+body:after{
+ content:"";position:fixed;inset:0;pointer-events:none;z-index:1;
+ background:linear-gradient(90deg,rgba(4,8,18,.78),transparent 40%,transparent 75%,rgba(4,8,18,.4)),
+ linear-gradient(0deg,rgba(4,8,18,.8),transparent 35%);
+}
+.interface{position:relative;z-index:2;height:100vh;pointer-events:none}
+header{
+ height:76px;display:flex;align-items:center;justify-content:space-between;
+ padding:0 34px;border-bottom:1px solid var(--line);
+ background:rgba(5,10,21,.55);backdrop-filter:blur(16px);
+ pointer-events:auto;
+}
+.logo{font:700 19px 'Space Grotesk';letter-spacing:-1px}
+.logo span{color:var(--cyan)}
+.logo small{display:block;font:9px 'DM Mono';color:var(--muted);letter-spacing:2px;margin-top:3px}
+.header-right{display:flex;align-items:center;gap:25px}
+.live{font:10px 'DM Mono';color:var(--green);letter-spacing:1px}
+.live:before{content:"";display:inline-block;width:7px;height:7px;background:var(--green);border-radius:50%;margin-right:9px;box-shadow:0 0 12px var(--green)}
+.clock{font:11px 'DM Mono';color:#a9bad0}
+.layout{display:grid;grid-template-columns:260px 1fr 275px;height:calc(100vh - 76px);padding:20px;gap:16px}
+.panel{
+ background:var(--panel);border:1px solid var(--line);
+ border-radius:9px;backdrop-filter:blur(18px);
+ pointer-events:auto;overflow:hidden;
+ box-shadow:0 15px 55px rgba(0,0,0,.22);
+}
+.left-panel,.right-panel{padding:19px;display:flex;flex-direction:column;gap:19px}
+.panel-title{font:10px 'DM Mono';letter-spacing:1.8px;color:var(--muted);text-transform:uppercase}
+.city-name{font:600 24px 'Space Grotesk';margin-top:9px}
+.city-sub{font-size:10px;color:var(--muted);margin-top:4px}
+.divider{height:1px;background:var(--line)}
+.menu{display:grid;gap:7px}
+.menu button,.mode-btn{
+ border:1px solid transparent;background:transparent;color:#9bacbf;
+ padding:12px 11px;text-align:left;border-radius:5px;cursor:pointer;
+ font-size:11px;transition:.25s;display:flex;align-items:center;gap:12px;
+}
+.menu button:hover,.menu button.active,.mode-btn.active{
+ color:var(--cyan);background:rgba(84,229,255,.07);
+ border-color:rgba(84,229,255,.18);
+}
+.menu button span{font-size:16px;width:19px}
+.system-status{display:grid;gap:13px}
+.status-row{display:flex;justify-content:space-between;font-size:10px;color:#a6b4c7}
+.status-row strong{font:10px 'DM Mono';color:var(--green)}
+.status-line{height:3px;background:#1b2a41;margin-top:7px;border-radius:5px;overflow:hidden}
+.status-line i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:5px}
+.center{position:relative;pointer-events:none;min-width:0}
+.scene-heading{position:absolute;top:8px;left:10px;z-index:2}
+.scene-heading h1{font:600 clamp(24px,3vw,42px)/1 'Space Grotesk';letter-spacing:-2px;margin:10px 0}
+.scene-heading p{font:9px 'DM Mono';letter-spacing:1px;color:var(--muted)}
+.scene-actions{position:absolute;bottom:12px;left:10px;display:flex;gap:7px;pointer-events:auto}
+.scene-actions button,.action-btn{
+ background:rgba(12,24,43,.9);border:1px solid var(--line);
+ border-radius:4px;padding:10px 13px;color:#b9d4e9;
+ font:9px 'DM Mono';cursor:pointer;transition:.2s;
+}
+.scene-actions button:hover,.action-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.map-label{
+ position:absolute;right:10px;top:10px;text-align:right;
+ font:9px 'DM Mono';line-height:2;color:var(--muted)
+}
+.metric{border-bottom:1px solid var(--line);padding-bottom:14px}
+.metric:last-child{border:0}
+.metric-top{display:flex;justify-content:space-between;align-items:center}
+.metric-name{font-size:10px;color:#a7b8cc}
+.metric-icon{font-size:14px}
+.metric-value{font:600 25px 'Space Grotesk';margin-top:8px}
+.metric-value small{font:10px 'DM Mono';color:var(--muted)}
+.metric-change{font:9px 'DM Mono';color:var(--green);margin-top:4px}
+.chart{height:45px;margin-top:8px;display:flex;align-items:end;gap:4px}
+.chart i{flex:1;background:linear-gradient(0deg,#2677e7,#58e5ff);border-radius:2px 2px 0 0;opacity:.8}
+.event{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.event-dot{width:7px;height:7px;border-radius:50%;margin-top:5px;flex-shrink:0}
+.event strong{display:block;font-size:10px;font-weight:600}
+.event small{display:block;color:var(--muted);font:9px 'DM Mono';margin-top:4px}
+.event.warning .event-dot{background:var(--red);box-shadow:0 0 10px var(--red)}
+.event.info .event-dot{background:var(--cyan)}
+.event.success .event-dot{background:var(--green)}
+.bottom-strip{
+ position:absolute;bottom:12px;right:12px;display:flex;gap:7px;
+ pointer-events:auto;
+}
+.bottom-strip span{font:9px 'DM Mono';padding:8px 10px;border:1px solid var(--line);background:#0b1629d9;border-radius:4px;color:#9fb2c8}
+.selected-info{font-size:10px;color:var(--muted);line-height:1.8}
+.selected-info strong{color:var(--cyan)}
+.toast{
+ position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+ padding:16px 22px;border:1px solid var(--cyan);border-radius:7px;
+ background:#07172aeF;color:var(--cyan);font:11px 'DM Mono';
+ opacity:0;transition:.3s;pointer-events:none;z-index:10;
+}
+.toast.show{opacity:1}
+@media(max-width:1000px){
+ .layout{grid-template-columns:210px 1fr}.right-panel{display:none}
+}
+@media(max-width:650px){
+ body{overflow:auto}
+ .interface{height:auto;min-height:100vh}
+ header{padding:0 16px;height:65px}
+ .header-right{gap:8px}.clock{display:none}
+ .layout{display:flex;flex-direction:column;height:auto;padding:12px}
+ .left-panel{order:2}.center{height:65vh;min-height:420px;order:1}
+ .left-panel{gap:14px}
+ .menu{grid-template-columns:repeat(2,1fr)}
+ .scene-heading h1{font-size:27px}
+ .bottom-strip{display:none}
+}
 </style>
 </head>
 <body>
-<canvas id="scene"></canvas><div class="noise"></div><div class="cursor-glow" id="glow"></div>
-<header class="wrap topbar">
-  <a class="brand" href="#">DM<span>•</span></a>
-  <nav class="nav"><a href="#work">WORK</a><a href="#approach">APPROACH</a><a href="#skills">CAPABILITIES</a><a href="#about">ABOUT</a><a href="#contact">CONTACT</a></nav>
-  <div class="availability"><i class="dot"></i> OPEN TO OPPORTUNITIES</div>
+<canvas id="cityCanvas"></canvas>
+
+<div class="interface">
+<header>
+  <div class="logo">SMART<span>CITY</span> 3D
+    <small>DIGITAL TWIN PLATFORM</small>
+  </div>
+  <div class="header-right">
+    <div class="live">SYSTEM ONLINE</div>
+    <div class="clock" id="clock">00:00:00</div>
+  </div>
 </header>
-<main>
-<section class="wrap hero">
- <div class="hero-content">
-  <div class="eyebrow">DEVOPS · CLOUD · AUTOMATION</div>
-  <h1>Building<br>the <em>invisible</em><br>infrastructure.</h1>
-  <p class="hero-copy">I'm Devendra Mandlik — an aspiring Cloud & DevOps Engineer focused on building reliable systems, automating workflows, and turning complex infrastructure into simple experiences.</p>
-  <div class="hero-actions"><a class="btn primary" href="#work">EXPLORE MY WORK ↗</a><a class="btn" href="mailto:devendramandlik30@gmail.com">LET'S CONNECT</a></div>
-  <div class="hero-meta"><div class="meta"><strong>04<span style="color:var(--cyan)">+</span></strong><small>Selected projects</small></div><div class="meta"><strong>06<span style="color:var(--cyan)">+</span></strong><small>Core technologies</small></div><div class="meta"><strong>2027</strong><small>Graduation</small></div></div>
- </div>
- <div class="visual" id="visual"><div class="orb"></div><div class="ring"></div><div class="ring r2"></div><div class="satellite s1">⌘</div><div class="satellite s2">$_</div><div class="satellite s3">◇</div><div class="visual-label">FIG 01 — SYSTEMS IN MOTION</div></div>
-</section>
-<section class="section" id="work"><div class="wrap">
- <div class="section-head reveal"><div><div class="kicker">01 / SELECTED WORK</div><h2>Systems I've<br>been building.</h2></div><p class="section-intro">A selection of experiments and engineering projects exploring automation, cloud infrastructure, computer vision and developer tooling.</p></div>
- <a class="project reveal" href="https://github.com/devendramandlik30-del" target="_blank"><div class="num">01</div><div><h3>AI Shorts Factory</h3><p>Automated short-form video pipeline with content generation, voice, rendering and scheduled publishing workflows.</p></div><div class="tags"><span class="tag">PYTHON</span><span class="tag">DOCKER</span><span class="tag">CI/CD</span></div><div class="arrow">↗</div></a>
- <a class="project reveal" href="https://github.com/devendramandlik30-del/multi-language-compiler" target="_blank"><div class="num">02</div><div><h3>CodeSpace — Online Compiler</h3><p>Browser-based multi-language coding environment with Monaco Editor and remote code execution integration.</p></div><div class="tags"><span class="tag">REACT</span><span class="tag">VITE</span><span class="tag">JUDGE0</span></div><div class="arrow">↗</div></a>
- <a class="project reveal" href="https://github.com/devendramandlik30-del" target="_blank"><div class="num">03</div><div><h3>Autonomous Search & Rescue Robot</h3><p>Edge-AI detection and tracking system with event alerts, route logging and communication-loss recovery.</p></div><div class="tags"><span class="tag">YOLOV8</span><span class="tag">OPENCV</span><span class="tag">FLASK</span></div><div class="arrow">↗</div></a>
- <a class="project reveal" href="https://github.com/devendramandlik30-del" target="_blank"><div class="num">04</div><div><h3>Linux System Monitor</h3><p>Lightweight Bash utility to inspect system resources and monitor essential Linux performance metrics.</p></div><div class="tags"><span class="tag">LINUX</span><span class="tag">BASH</span></div><div class="arrow">↗</div></a>
-</div></section>
-<section class="section" id="approach"><div class="wrap"><div class="section-head reveal"><div><div class="kicker">02 / HOW I WORK</div><h2>Think clearly.<br>Build deliberately.</h2></div><p class="section-intro">My approach is grounded in practical engineering: understand the problem, make systems repeatable, then measure what matters.</p></div>
-<div class="method reveal"><div class="step"><small>01 — DISCOVER</small><h3>Understand</h3><p>Map the problem, constraints and desired outcome before choosing tools.</p></div><div class="step"><small>02 — DESIGN</small><h3>Architect</h3><p>Break complex workflows into clear, secure and maintainable components.</p></div><div class="step"><small>03 — BUILD</small><h3>Automate</h3><p>Use code, containers and pipelines to make delivery repeatable.</p></div><div class="step"><small>04 — IMPROVE</small><h3>Observe</h3><p>Monitor behaviour, learn from feedback and improve reliability over time.</p></div></div>
-</div></section>
-<section class="section" id="skills"><div class="wrap"><div class="section-head reveal"><div><div class="kicker">03 / CAPABILITIES</div><h2>Tools for making<br>things work.</h2></div><p class="section-intro">A growing toolkit across infrastructure, automation, cloud platforms and software development.</p></div>
-<div class="skills-grid">
-<div class="skill-card reveal"><h3>Cloud & Infrastructure</h3><p>AWS · Oracle Cloud Infrastructure · EC2 · S3 · IAM · VPC · Linux · Ubuntu</p></div>
-<div class="skill-card reveal"><h3>DevOps & Delivery</h3><p>Docker · Git · GitHub · CI/CD · AWS CodePipeline · CodeDeploy · Bash</p></div>
-<div class="skill-card reveal"><h3>Monitoring</h3><p>Prometheus · Grafana · CloudWatch · Logs · Metrics · Troubleshooting</p></div>
-<div class="skill-card reveal"><h3>Programming</h3><p>Python · Bash · JavaScript · HTML · CSS · REST APIs</p></div>
-<div class="skill-card reveal"><h3>Networking</h3><p>TCP/IP · DNS · DHCP · HTTP/HTTPS · SSH · Network fundamentals</p></div>
-<div class="skill-card reveal"><h3>AI & Computer Vision</h3><p>YOLOv8 · OpenCV · ByteTrack · Flask · SQLite · Edge AI</p></div>
-</div></div></section>
-<section class="section" id="about"><div class="wrap"><div class="section-head reveal"><div><div class="kicker">04 / EXPERIENCE & EDUCATION</div><h2>The path so far.</h2></div></div>
-<div class="timeline reveal"><time>JAN 2026 — FEB 2026</time><div><h3>DevOps Intern · Technohacks Solutions Pvt. Ltd.</h3><p>Worked on Docker containerization and Git-based development tasks, building foundational experience with version control and container workflows.</p></div></div>
-<div class="timeline reveal"><time>2023 — 2027</time><div><h3>B.E. Electronics & Telecommunication</h3><p>Bharati Vidyapeeth's College of Engineering, Lavale · Savitribai Phule Pune University.</p></div></div>
-<div class="timeline reveal"><time>CERTIFICATIONS</time><div><h3>Cloud, DevOps & Technology</h3><p>Oracle Cloud Infrastructure Foundations Associate · OCI DevOps Professional · JPMorgan Chase Forage Virtual Experience · Deloitte Technology and Cyber Security Virtual Experiences.</p></div></div>
-</div></section>
-<section class="contact" id="contact"><div class="wrap reveal"><div class="kicker">05 / HAVE A PROJECT IN MIND?</div><h2>Let's build<br>something <span>reliable.</span></h2><p>Open to entry-level DevOps, Cloud and SRE opportunities.</p><div class="contact-links"><a class="btn primary" href="mailto:devendramandlik30@gmail.com">EMAIL ME ↗</a><a class="btn" href="https://www.linkedin.com/in/devendra-mandlik-42b60a1b8a/" target="_blank">LINKEDIN ↗</a><a class="btn" href="https://github.com/devendramandlik30-del" target="_blank">GITHUB ↗</a></div></div></section>
-</main>
-<footer class="wrap footer"><span>© 2026 DEVENDRA MANDLIK</span><span>DESIGNED & ENGINEERED WITH INTENTION</span><a href="#">BACK TO TOP ↑</a></footer>
+
+<div class="layout">
+  <aside class="panel left-panel">
+    <div>
+      <div class="panel-title">City overview</div>
+      <div class="city-name">Neo Pune</div>
+      <div class="city-sub">FUTURE URBAN DISTRICT · INDIA</div>
+    </div>
+    <div class="divider"></div>
+
+    <div>
+      <div class="panel-title" style="margin-bottom:10px">City systems</div>
+      <div class="menu">
+        <button class="active" data-mode="all"><span>◈</span>All systems</button>
+        <button data-mode="traffic"><span>⌁</span>Traffic network</button>
+        <button data-mode="energy"><span>ϟ</span>Energy grid</button>
+        <button data-mode="water"><span>◉</span>Water supply</button>
+        <button data-mode="environment"><span>♧</span>Environment</button>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div>
+      <div class="panel-title" style="margin-bottom:15px">Infrastructure health</div>
+      <div class="system-status">
+        <div><div class="status-row"><span>Power grid</span><strong>98%</strong></div><div class="status-line"><i style="width:98%"></i></div></div>
+        <div><div class="status-row"><span>Water network</span><strong>91%</strong></div><div class="status-line"><i style="width:91%"></i></div></div>
+        <div><div class="status-row"><span>Connectivity</span><strong>96%</strong></div><div class="status-line"><i style="width:96%"></i></div></div>
+        <div><div class="status-row"><span>Waste management</span><strong>87%</strong></div><div class="status-line"><i style="width:87%"></i></div></div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div>
+      <div class="panel-title" style="margin-bottom:10px">Simulation controls</div>
+      <button class="action-btn" id="pauseBtn">Ⅱ &nbsp; PAUSE SIMULATION</button>
+      <button class="action-btn" id="resetBtn" style="margin-left:5px">↻ RESET</button>
+    </div>
+  </aside>
+
+  <main class="center">
+    <div class="scene-heading">
+      <div class="panel-title">Live 3D environment / 001</div>
+      <h1>City in motion.</h1>
+      <p>INTERACTIVE DIGITAL TWIN · REAL-TIME SIMULATION</p>
+    </div>
+    <div class="map-label">LAT 18.5204° N<br>LON 73.8567° E<br>SECTOR 01 — CENTRAL</div>
+    <div class="scene-actions">
+      <button id="rotateBtn">◉ AUTO ROTATE: ON</button>
+      <button id="zoomBtn">＋ ZOOM IN</button>
+      <button id="emergencyBtn">⚠ SIMULATE ALERT</button>
+    </div>
+    <div class="bottom-strip">
+      <span>3D RENDER ACTIVE</span>
+      <span>FPS <b id="fps">60</b></span>
+      <span>OBJECTS <b id="objects">--</b></span>
+    </div>
+  </main>
+
+  <aside class="panel right-panel">
+    <div>
+      <div class="panel-title">Live city metrics</div>
+      <div style="font:600 18px 'Space Grotesk';margin-top:8px">City intelligence</div>
+    </div>
+    <div class="divider"></div>
+    <div class="metric">
+      <div class="metric-top"><span class="metric-name">TRAFFIC DENSITY</span><span class="metric-icon">🚘</span></div>
+      <div class="metric-value" id="traffic">64<small> / 100</small></div>
+      <div class="metric-change" id="trafficState">↑ Moderate congestion</div>
+      <div class="chart" id="trafficChart"></div>
+    </div>
+    <div class="metric">
+      <div class="metric-top"><span class="metric-name">ENERGY CONSUMPTION</span><span class="metric-icon">⚡</span></div>
+      <div class="metric-value" id="energy">4.8<small> MW</small></div>
+      <div class="metric-change">● Grid operating normally</div>
+      <div class="chart" id="energyChart"></div>
+    </div>
+    <div class="metric">
+      <div class="metric-top"><span class="metric-name">AIR QUALITY INDEX</span><span class="metric-icon">♧</span></div>
+      <div class="metric-value" id="air">72<small> AQI</small></div>
+      <div class="metric-change" id="airState">● Satisfactory</div>
+      <div class="chart" id="airChart"></div>
+    </div>
+    <div class="metric">
+      <div class="metric-top"><span class="metric-name">WATER RESERVE</span><span class="metric-icon">◉</span></div>
+      <div class="metric-value" id="water">86<small> %</small></div>
+      <div class="metric-change">● Supply stable</div>
+      <div class="chart" id="waterChart"></div>
+    </div>
+    <div class="divider"></div>
+    <div>
+      <div class="panel-title" style="margin-bottom:8px">City event stream</div>
+      <div id="events">
+        <div class="event success"><i class="event-dot"></i><div><strong>Power grid stable</strong><small>Central sector · just now</small></div></div>
+        <div class="event info"><i class="event-dot"></i><div><strong>Traffic monitoring active</strong><small>Zone 04 · 2 min ago</small></div></div>
+        <div class="event success"><i class="event-dot"></i><div><strong>Water network normal</strong><small>North sector · 5 min ago</small></div></div>
+      </div>
+    </div>
+  </aside>
+</div>
+<div class="toast" id="toast"></div>
+</div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r152/three.min.js"></script>
 <script>
-(() => {
- const canvas=document.getElementById('scene');
- if(window.THREE){
-  const scene=new THREE.Scene(); scene.fog=new THREE.FogExp2(0x080b12,.035);
-  const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,100);camera.position.z=17;
-  const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
-  const group=new THREE.Group();scene.add(group);
-  const geo=new THREE.IcosahedronGeometry(.7,1);
-  for(let i=0;i<32;i++){const mat=new THREE.MeshStandardMaterial({color:i%3===0?0x69e4ff:i%3===1?0x8c83ff:0x60758f,metalness:.75,roughness:.24,wireframe:i%4===0,transparent:true,opacity:.65});const m=new THREE.Mesh(geo,mat);m.position.set((Math.random()-.5)*28,(Math.random()-.5)*18,(Math.random()-.5)*14-3);m.scale.setScalar(.25+Math.random()*.65);m.userData={speed:.001+Math.random()*.004,phase:Math.random()*6};group.add(m);}
-  scene.add(new THREE.AmbientLight(0x9dbdff,1.1));const light=new THREE.PointLight(0x69e4ff,28,40);light.position.set(4,5,8);scene.add(light);const light2=new THREE.PointLight(0x806cff,18,35);light2.position.set(-7,-4,3);scene.add(light2);
-  let mx=0,my=0,tx=0,ty=0;addEventListener('pointermove',e=>{tx=(e.clientX/innerWidth-.5)*.7;ty=(e.clientY/innerHeight-.5)*.5;});
-  function animate(t){requestAnimationFrame(animate);mx+=(tx-mx)*.035;my+=(ty-my)*.035;group.rotation.y=mx+Math.sin(t*.00015)*.08;group.rotation.x=my;group.children.forEach((m,i)=>{m.rotation.x+=m.userData.speed;m.rotation.y+=m.userData.speed*1.3;m.position.y+=Math.sin(t*.0005+m.userData.phase)*.0018;});renderer.render(scene,camera);}animate(0);
-  addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+const canvas=document.getElementById('cityCanvas');
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x070b15);
+scene.fog=new THREE.FogExp2(0x070b15,.013);
+
+const camera=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,.1,300);
+camera.position.set(23,24,28);
+camera.lookAt(0,0,0);
+
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+
+scene.add(new THREE.AmbientLight(0x6e8bbd,1.5));
+const moon=new THREE.DirectionalLight(0x8bbcff,2.5);
+moon.position.set(-15,30,20);
+moon.castShadow=true;
+scene.add(moon);
+const neon=new THREE.PointLight(0x267dff,50,70);
+neon.position.set(0,10,0);
+scene.add(neon);
+
+const city=new THREE.Group();
+scene.add(city);
+
+const ground=new THREE.Mesh(
+ new THREE.PlaneGeometry(100,100),
+ new THREE.MeshStandardMaterial({color:0x0a1424,roughness:.9})
+);
+ground.rotation.x=-Math.PI/2;
+ground.position.y=-.1;
+ground.receiveShadow=true;
+city.add(ground);
+
+// Ground grid
+const grid=new THREE.GridHelper(100,50,0x164c79,0x10233b);
+grid.position.y=.01;
+city.add(grid);
+
+// Roads
+function road(x,z,w,d){
+ const mesh=new THREE.Mesh(
+  new THREE.BoxGeometry(w,.08,d),
+  new THREE.MeshStandardMaterial({color:0x101d30,roughness:.8})
+ );
+ mesh.position.set(x,.02,z);
+ city.add(mesh);
+ const lineMat=new THREE.MeshBasicMaterial({color:0x2586d7});
+ for(let i=-Math.floor(d/4);i<Math.floor(d/4);i++){
+  const line=new THREE.Mesh(new THREE.BoxGeometry(.08,.02,1.3),lineMat);
+  line.position.set(x,.08,z+i*4);
+  city.add(line);
  }
- const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}}),{threshold:.12});document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
- const glow=document.getElementById('glow');addEventListener('pointermove',e=>{glow.style.left=e.clientX+'px';glow.style.top=e.clientY+'px'});
- const visual=document.getElementById('visual');visual.addEventListener('pointermove',e=>{const r=visual.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;visual.style.transform=`perspective(1000px) rotateY(${x*8}deg) rotateX(${-y*8}deg)`});visual.addEventListener('pointerleave',()=>visual.style.transform='');
-})();
+}
+road(0,0,8,85);
+road(0,0,85,8);
+road(-20,0,4,85);
+road(20,0,4,85);
+road(0,-20,85,4);
+road(0,20,85,4);
+
+// Buildings
+const buildings=[];
+const buildingColors=[0x132c4a,0x182943,0x1b3152,0x10243e,0x202b4a];
+const windowMat=new THREE.MeshBasicMaterial({color:0x51dfff});
+for(let x=-38;x<=38;x+=6){
+ for(let z=-38;z<=38;z+=6){
+  if(Math.abs(x)<7 || Math.abs(z)<7)continue;
+  if(Math.random()<.18)continue;
+  const h=3+Math.random()*13;
+  const w=2.5+Math.random()*1.5;
+  const geo=new THREE.BoxGeometry(w,h,w);
+  const mat=new THREE.MeshStandardMaterial({
+   color:buildingColors[Math.floor(Math.random()*buildingColors.length)],
+   metalness:.55,roughness:.35
+  });
+  const b=new THREE.Mesh(geo,mat);
+  b.position.set(x,h/2,z);
+  b.castShadow=true;b.receiveShadow=true;
+  city.add(b);buildings.push(b);
+
+  // Roof antenna
+  if(h>10){
+   const antenna=new THREE.Mesh(
+    new THREE.CylinderGeometry(.04,.07,1.5,6),
+    new THREE.MeshBasicMaterial({color:0x53dfff})
+   );
+   antenna.position.set(x,h+.75,z);
+   city.add(antenna);
+  }
+
+  // Glowing windows
+  const floors=Math.floor(h/1.6);
+  for(let f=0;f<floors;f++){
+   for(let side=-1;side<=1;side+=2){
+    const win=new THREE.Mesh(
+     new THREE.BoxGeometry(.32,.35,.035),
+     new THREE.MeshBasicMaterial({
+      color:Math.random()>.35?0x47bce8:0x8276ff,
+      transparent:true,opacity:.65
+     })
+    );
+    win.position.set(x+side*(w/2+.02),.8+f*1.5,z);
+    city.add(win);
+   }
+  }
+ }
+}
+
+// Park areas
+function park(x,z){
+ const base=new THREE.Mesh(
+  new THREE.BoxGeometry(9,.12,9),
+  new THREE.MeshStandardMaterial({color:0x102d35})
+ );
+ base.position.set(x,.05,z);city.add(base);
+ for(let i=0;i<9;i++){
+  const tree=new THREE.Group();
+  const trunk=new THREE.Mesh(
+   new THREE.CylinderGeometry(.12,.18,1,7),
+   new THREE.MeshStandardMaterial({color:0x76563c})
+  );
+  trunk.position.y=.5;tree.add(trunk);
+  const crown=new THREE.Mesh(
+   new THREE.IcosahedronGeometry(.7,1),
+   new THREE.MeshStandardMaterial({color:0x176c60,roughness:.9})
+  );
+  crown.position.y=1.35;tree.add(crown);
+  tree.position.set(x+(Math.random()-.5)*7,.1,z+(Math.random()-.5)*7);
+  city.add(tree);
+ }
+}
+park(-13,-13);park(13,13);park(-13,13);park(13,-13);
+
+// Vehicles
+const vehicles=[];
+const vehicleColors=[0x43dfff,0x9b7cff,0x62f2b2,0xffbd70];
+for(let i=0;i<22;i++){
+ const car=new THREE.Group();
+ const body=new THREE.Mesh(
+  new THREE.BoxGeometry(.75,.38,1.35),
+  new THREE.MeshStandardMaterial({
+   color:vehicleColors[i%vehicleColors.length],
+   metalness:.65,roughness:.25,emissive:vehicleColors[i%vehicleColors.length],
+   emissiveIntensity:.22
+  })
+ );
+ body.position.y=.35;car.add(body);
+ const roof=new THREE.Mesh(
+  new THREE.BoxGeometry(.55,.28,.65),
+  new THREE.MeshStandardMaterial({color:0x172d4b,metalness:.6})
+ );
+ roof.position.set(0,.64,-.08);car.add(roof);
+ const light=new THREE.PointLight(0x48dfff,1.2,4);
+ light.position.set(0,.3,-.8);car.add(light);
+ car.userData={speed:.025+Math.random()*.035,offset:Math.random()*85,lane:i%2?1:-1};
+ city.add(car);vehicles.push(car);
+}
+
+// Street lamps
+for(let x=-35;x<=35;x+=10){
+ for(let z=-35;z<=35;z+=10){
+  if(Math.abs(x)<8&&Math.abs(z)<8)continue;
+  const pole=new THREE.Mesh(
+   new THREE.CylinderGeometry(.045,.07,2.4,7),
+   new THREE.MeshStandardMaterial({color:0x55718e,metalness:.8})
+  );
+  pole.position.set(x,1.2,z);city.add(pole);
+  const lamp=new THREE.Mesh(
+   new THREE.SphereGeometry(.13,8,8),
+   new THREE.MeshBasicMaterial({color:0x6ceaff})
+  );
+  lamp.position.set(x,2.45,z);city.add(lamp);
+ }
+}
+
+// Selection
+const raycaster=new THREE.Raycaster();
+const pointer=new THREE.Vector2();
+let selected=null;
+let running=true,autoRotate=true,zoom=1;
+const toast=document.getElementById('toast');
+let toastTimer;
+function notify(msg){
+ toast.textContent=msg;toast.classList.add('show');
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>toast.classList.remove('show'),2200);
+}
+canvas.addEventListener('click',e=>{
+ pointer.x=e.clientX/innerWidth*2-1;
+ pointer.y=-(e.clientY/innerHeight)*2+1;
+ raycaster.setFromCamera(pointer,camera);
+ const hits=raycaster.intersectObjects(buildings);
+ if(hits.length){
+  selected=hits[0].object;
+  const p=selected.position;
+  document.querySelector('.city-name').textContent='Building selected';
+  document.querySelector('.city-sub').textContent=
+   `SECTOR OBJECT · HEIGHT ${selected.geometry.parameters.height.toFixed(1)} M`;
+  notify('Building selected · Infrastructure details loaded');
+ }
+});
+
+// Chart generator
+function makeChart(id){
+ const el=document.getElementById(id);
+ for(let i=0;i<14;i++){
+  const bar=document.createElement('i');
+  bar.style.height=(20+Math.random()*80)+'%';
+  el.appendChild(bar);
+ }
+}
+['trafficChart','energyChart','airChart','waterChart'].forEach(makeChart);
+
+function updateCharts(){
+ ['trafficChart','energyChart','airChart','waterChart'].forEach(id=>{
+  const bars=document.getElementById(id).children;
+  for(const bar of bars)bar.style.height=(20+Math.random()*80)+'%';
+ });
+}
+function updateMetrics(){
+ const t=55+Math.floor(Math.random()*24);
+ const e=(4.2+Math.random()*1.2).toFixed(1);
+ const a=65+Math.floor(Math.random()*18);
+ const w=82+Math.floor(Math.random()*12);
+ document.getElementById('traffic').innerHTML=t+'<small> / 100</small>';
+ document.getElementById('energy').innerHTML=e+'<small> MW</small>';
+ document.getElementById('air').innerHTML=a+'<small> AQI</small>';
+ document.getElementById('water').innerHTML=w+'<small> %</small>';
+ document.getElementById('trafficState').textContent=t>70?'↑ Heavy congestion':'↑ Moderate congestion';
+ document.getElementById('airState').textContent=a>75?'● Moderate air quality':'● Satisfactory';
+ updateCharts();
+}
+setInterval(updateMetrics,3000);
+
+// Menu filtering
+document.querySelectorAll('.menu button').forEach(btn=>{
+ btn.addEventListener('click',()=>{
+  document.querySelectorAll('.menu button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const mode=btn.dataset.mode;
+  buildings.forEach(b=>{
+   b.material.transparent=mode!=='all';
+   b.material.opacity=mode==='all'||mode==='energy'?1:mode==='traffic'?.45:.7;
+   b.material.emissive=new THREE.Color(
+    mode==='traffic'?0x102a50:
+    mode==='energy'?0x8a6220:
+    mode==='water'?0x125d8c:
+    mode==='environment'?0x126044:0x000000
+   );
+   b.material.emissiveIntensity=mode==='all'?.1:.35;
+  });
+  notify(mode.toUpperCase()+' LAYER ENABLED');
+ });
+});
+
+// Simulation controls
+document.getElementById('pauseBtn').onclick=()=>{
+ running=!running;
+ document.getElementById('pauseBtn').textContent=running?'Ⅱ PAUSE SIMULATION':'▶ RESUME SIMULATION';
+ notify(running?'Simulation resumed':'Simulation paused');
+};
+document.getElementById('resetBtn').onclick=()=>{
+ vehicles.forEach(v=>v.userData.offset=Math.random()*85);
+ camera.position.set(23,24,28);zoom=1;
+ notify('Simulation reset');
+};
+document.getElementById('rotateBtn').onclick=()=>{
+ autoRotate=!autoRotate;
+ document.getElementById('rotateBtn').textContent=autoRotate?'◉ AUTO ROTATE: ON':'◉ AUTO ROTATE: OFF';
+};
+document.getElementById('zoomBtn').onclick=()=>{
+ zoom=zoom===1?1.35:zoom===1.35?1.7:1;
+ notify('Camera zoom updated');
+};
+document.getElementById('emergencyBtn').onclick=()=>{
+ const events=document.getElementById('events');
+ const event=document.createElement('div');
+ event.className='event warning';
+ event.innerHTML='<i class="event-dot"></i><div><strong>Emergency alert simulated</strong><small>Central sector · just now</small></div>';
+ events.prepend(event);
+ notify('⚠ Emergency response simulation triggered');
+};
+
+// Clock
+function clock(){
+ document.getElementById('clock').textContent=new Date().toLocaleTimeString('en-GB');
+}
+setInterval(clock,1000);clock();
+
+// Camera and rendering
+let angle=0;
+let dragging=false,lastX=0,lastY=0,rotX=0,rotY=0;
+canvas.addEventListener('pointerdown',e=>{
+ dragging=true;lastX=e.clientX;lastY=e.clientY;
+ canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointerup',()=>dragging=false);
+canvas.addEventListener('pointermove',e=>{
+ if(!dragging)return;
+ rotY+=(e.clientX-lastX)*.006;
+ rotX+=(e.clientY-lastY)*.004;
+ rotX=Math.max(-.5,Math.min(.5,rotX));
+ lastX=e.clientX;lastY=e.clientY;
+});
+function animate(){
+ requestAnimationFrame(animate);
+ if(running){
+  if(autoRotate)angle+=.0008;
+  vehicles.forEach(v=>{
+   v.userData.offset+=v.userData.speed;
+   const z=(v.userData.offset%85)-42;
+   v.position.set(v.userData.lane*1.6,.1,z);
+   v.rotation.y=0;
+  });
+ }
+ const radius=38/zoom;
+ camera.position.x=Math.sin(angle+rotY)*radius;
+ camera.position.z=Math.cos(angle+rotY)*radius;
+ camera.position.y=24+rotX*10;
+ camera.lookAt(0,0,0);
+ renderer.render(scene,camera);
+ document.getElementById('objects').textContent=buildings.length+vehicles.length;
+}
+animate();
+
+addEventListener('resize',()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
 </script>
 </body>
-</html>'''
-path = Path("/mnt/data/devendra-premium-3d-portfolio.html")
-path.write_text(html, encoding="utf-8")
-print(f"Created: {path} ({path.stat().st_size:,} bytes)")
+</html>
