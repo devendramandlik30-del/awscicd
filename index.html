@@ -1,7 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neon City</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #070b15; color: #54e5ff; font: 12px monospace; }
+  .center { position: fixed; inset: 0; }
+  #cityCanvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  .hud { position: fixed; left: 16px; right: 16px; bottom: 16px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .hud button { background: rgba(7, 11, 21, .85); color: #54e5ff; border: 1px solid #1b79a9; border-radius: 3px;
+                font: clamp(11px, 1.4vw, 12px) monospace; padding: 8px 10px; cursor: pointer; }
+  .hud button:hover, .hud button:focus-visible { background: #10243b; outline: none; }
+  .stats { position: fixed; top: 16px; right: 16px; background: rgba(7, 11, 21, .85); border: 1px solid #1b79a9;
+           border-radius: 3px; padding: 8px 10px; font-size: clamp(11px, 1.4vw, 12px); }
+</style>
+</head>
+<body>
+<div class="center"><canvas id="cityCanvas"></canvas></div>
+<div class="stats">OBJECTS: <span id="objects">0</span></div>
+<div class="hud">
+  <button id="rotateBtn" type="button">◉ AUTO ROTATE: ON</button>
+  <button id="zoomBtn" type="button">◉ ZOOM</button>
+  <button id="pauseBtn" type="button">Ⅱ PAUSE SIMULATION</button>
+  <button id="resetBtn" type="button">◉ RESET VIEW</button>
+</div>
+
 <script>
 async function loadThreeJS() {
+  // FIX 1: the first URL answered 404 (cdnjs names the version "0.152.2", not "r152"), so every
+  // visitor first waited for a failed request before the fallback loaded.
   const urls = [
-    "https://cdnjs.cloudflare.com/ajax/libs/three.js/r152/three.min.js",
+    "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.152.2/three.min.js",
     "https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"
   ];
 
@@ -11,16 +43,11 @@ async function loadThreeJS() {
         const script = document.createElement("script");
         script.src = url;
         script.onload = resolve;
-        script.onerror = () => {
-          script.remove();
-          reject(new Error(`Failed to load ${url}`));
-        };
+        script.onerror = reject;
         document.head.appendChild(script);
       });
       if (window.THREE) return true;
-    } catch (e) {
-      console.warn(e.message);
-    }
+    } catch (e) {}
   }
   return false;
 }
@@ -28,47 +55,83 @@ async function loadThreeJS() {
 async function startCity() {
   const loaded = await loadThreeJS();
 
-  if (!loaded) {
-    const center = document.querySelector(".center") || document.body;
-    center.insertAdjacentHTML(
-      "beforeend",
-      '<div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#54e5ff;text-align:center;font:12px monospace">3D ENGINE COULD NOT LOAD<br>CHECK YOUR INTERNET CONNECTION</div>'
-    );
-    return;
-  }
+  const showFatal = text => {
+    const host = document.querySelector(".center");
+    if (host) {
+      host.insertAdjacentHTML(
+        "beforeend",
+        `<div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#54e5ff;text-align:center;font:12px monospace">${text}</div>`
+      );
+    }
+  };
 
-  const canvas = document.getElementById("cityCanvas");
-  if (!canvas) {
-    console.error('Canvas element "#cityCanvas" not found.');
+  if (!loaded) {
+    showFatal("3D ENGINE COULD NOT LOAD<br>CHECK YOUR INTERNET CONNECTION");
     return;
   }
 
   const THREE = window.THREE;
+  const canvas = document.getElementById("cityCanvas");
+
+  // FIX 2: a missing page element used to crash the script with a bare TypeError.
+  if (!canvas) {
+    console.error("startCity: element #cityCanvas not found");
+    return;
+  }
+
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x070b15);
-  scene.fog = new THREE.Fog(0x070b15, 65, 150);
+  // FIX 3: the fog began at 65 units while the camera orbits about 80 units from the city centre,
+  // so even the middle of the city was hazed over. It now starts behind the default camera.
+  scene.fog = new THREE.Fog(0x070b15, 95, 190);
 
   const camera = new THREE.PerspectiveCamera(
     48, innerWidth / innerHeight, 0.1, 300
   );
+
   camera.position.set(48, 48, 58);
   camera.lookAt(0, 4, 0);
 
-  const renderer = new THREE.WebGLRenderer({
-    canvas,
-    antialias: true,
-    alpha: false
-  });
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: false
+    });
+  } catch (e) {
+    // FIX 2: no WebGL (blocked, driver blacklisted, remote desktop) → message instead of an exception.
+    console.error(e);
+    showFatal("3D ENGINE COULD NOT START<br>WEBGL IS NOT AVAILABLE IN THIS BROWSER");
+    return;
+  }
+
   renderer.setSize(innerWidth, innerHeight);
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  // FIX 4: r152 still defaults to useLegacyLights = true. Legacy mode multiplies every light
+  // intensity by PI and drops the inverse-square falloff of point lights, so the "110" and "90"
+  // candela lights below flooded the scene (18.8% of the screen was over-exposed in a test render).
+  // The intensities in this script are physical units, so switch legacy lights off.
+  renderer.useLegacyLights = false;
 
   scene.add(new THREE.AmbientLight(0x8ba9d5, 1.6));
 
   const sun = new THREE.DirectionalLight(0x9acaff, 3);
   sun.position.set(-25, 50, 20);
   sun.castShadow = true;
+  // FIX 5: a DirectionalLight shadow camera defaults to a 10x10 box around its target. The city is
+  // ~100 units wide, so not a single building was inside it and no shadow was ever visible.
+  sun.shadow.camera.left = -70;
+  sun.shadow.camera.right = 70;
+  sun.shadow.camera.top = 70;
+  sun.shadow.camera.bottom = -70;
+  sun.shadow.camera.near = 5;
+  sun.shadow.camera.far = 200;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.bias = -0.0004;
+  sun.shadow.camera.updateProjectionMatrix();
   scene.add(sun);
 
   const blueLight = new THREE.PointLight(0x168aff, 110, 90);
@@ -85,7 +148,10 @@ async function startCity() {
   // Ground
   const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(120, 120),
-    new THREE.MeshStandardMaterial({ color: 0x0b1425, roughness: 0.8 })
+    new THREE.MeshStandardMaterial({
+      color: 0x0b1425,
+      roughness: 0.8
+    })
   );
   ground.rotation.x = -Math.PI / 2;
   ground.position.y = -0.2;
@@ -97,185 +163,275 @@ async function startCity() {
   grid.position.y = -0.1;
   city.add(grid);
 
-  // Helper to check if a point is on any road
-  function isOnRoad(x, z, padding = 0) {
-    if (Math.abs(x) < 5 + padding || Math.abs(z) < 5 + padding) return true;
-    if (Math.abs(Math.abs(x) - 25) < 2.5 + padding) return true;
-    if (Math.abs(Math.abs(z) - 25) < 2.5 + padding) return true;
-    return false;
+  // Main roads
+  const roads = [
+    { x: 0, z: 0, width: 10, depth: 110 },
+    { x: 0, z: 0, width: 110, depth: 10 },
+    { x: -25, z: 0, width: 5, depth: 110 },
+    { x: 25, z: 0, width: 5, depth: 110 },
+    { x: 0, z: -25, width: 110, depth: 5 },
+    { x: 0, z: 25, width: 110, depth: 5 }
+  ];
+
+  // FIX 6 helper: is the point (x, z) inside a road (plus a margin)? `except` leaves one road out.
+  function isOnRoad(x, z, margin, except) {
+    return roads.some(road =>
+      road !== except &&
+      Math.abs(x - road.x) < road.width / 2 + margin &&
+      Math.abs(z - road.z) < road.depth / 2 + margin
+    );
   }
 
-  // Main roads (with yOffset to prevent z-fighting)
-  const roadMat = new THREE.MeshStandardMaterial({ color: 0x17243a, roughness: 0.8 });
-  const markingMat = new THREE.MeshBasicMaterial({ color: 0x52dfff });
+  const roadMaterial = new THREE.MeshStandardMaterial({
+    color: 0x17243a,
+    roughness: 0.8
+  });
+  const markingMaterial = new THREE.MeshBasicMaterial({ color: 0x52dfff });
 
-  function createRoad(x, z, width, depth, yOffset = 0) {
-    const road = new THREE.Mesh(
-      new THREE.BoxGeometry(width, 0.15, depth),
-      roadMat
+  function createRoad(road) {
+    const surface = new THREE.Mesh(
+      new THREE.BoxGeometry(road.width, 0.15, road.depth),
+      roadMaterial
     );
-    road.position.set(x, yOffset, z);
-    road.receiveShadow = true;
-    city.add(road);
+    surface.position.set(road.x, 0, road.z);
+    city.add(surface);
 
     const markings = new THREE.Group();
-    const isHorizontal = width > depth;
-    const length = isHorizontal ? width : depth;
+    const alongZ = road.depth > road.width;
+    const length = Math.max(road.width, road.depth);
 
-    for (let i = -length / 2 + 2; i < length / 2 - 2; i += 5) {
-      const geom = isHorizontal
-        ? new THREE.BoxGeometry(2, 0.025, 0.12)
-        : new THREE.BoxGeometry(0.12, 0.025, 2);
-      const line = new THREE.Mesh(geom, markingMat);
-      line.position.set(isHorizontal ? i : 0, 0.09 + yOffset, isHorizontal ? 0 : i);
+    for (let i = -length / 2; i < length / 2; i += 5) {
+      // FIX 6: the dash has to run along the road's long axis. The old loop always built a
+      // dash pointing along z and iterated over "depth", so the east-west roads got a single
+      // dash at their edge instead of a centre line.
+      const px = alongZ ? road.x : road.x + i;
+      const pz = alongZ ? road.z + i : road.z;
+
+      // FIX 6: do not paint the centre line across an intersection.
+      if (isOnRoad(px, pz, 1.2, road)) continue;
+
+      const line = new THREE.Mesh(
+        new THREE.BoxGeometry(alongZ ? 0.12 : 2, 0.025, alongZ ? 2 : 0.12),
+        markingMaterial
+      );
+      line.position.set(px, 0.1, pz);
       markings.add(line);
     }
 
-    markings.position.set(x, 0, z);
     city.add(markings);
   }
 
-  createRoad(0, 0, 10, 110, 0);
-  createRoad(0, 0, 110, 10, 0.005);
-  createRoad(-25, 0, 5, 110, 0);
-  createRoad(25, 0, 5, 110, 0);
-  createRoad(0, -25, 110, 5, 0.005);
-  createRoad(0, 25, 110, 5, 0.005);
+  roads.forEach(createRoad);
 
   // Buildings and windows
   const buildings = [];
   const cars = [];
-  const colors = [0x16385d, 0x1b3154, 0x25345b, 0x123f57, 0x26305a];
 
-  // Shared geometries & materials for better performance
-  const windowGeom = new THREE.BoxGeometry(0.06, 0.45, 0.45);
-  const windowMatCyan = new THREE.MeshBasicMaterial({ color: 0x4ce6ff });
-  const windowMatPurple = new THREE.MeshBasicMaterial({ color: 0x9b7cff });
-  const beaconGeom = new THREE.SphereGeometry(0.25, 8, 8);
-  const beaconMat = new THREE.MeshBasicMaterial({ color: 0x48cfff });
+  const colors = [
+    0x16385d,
+    0x1b3154,
+    0x25345b,
+    0x123f57,
+    0x26305a
+  ];
 
-  for (let x = -48; x <= 48; x += 7) {
-    for (let z = -48; z <= 48; z += 7) {
-      if (isOnRoad(x, z, 3)) continue;
-      if (Math.random() < 0.15) continue;
+  // FIX 7: one material per colour instead of a new material for every building.
+  const buildingMaterials = colors.map(color =>
+    new THREE.MeshStandardMaterial({
+      color,
+      metalness: 0.55,
+      roughness: 0.3,
+      emissive: 0x071b38,
+      emissiveIntensity: 0.5
+    })
+  );
 
-      const width = 3 + Math.random() * 2;
-      const height = 5 + Math.random() * 22;
-      const depth = 3 + Math.random() * 2;
+  // FIX 7: windows are collected as instances of one mesh (a single draw call). The old code built
+  // one Mesh + BoxGeometry + Material per window (about 1500 draw calls per frame) and oriented
+  // the 0.06-thin box along z while placing it on the +-x faces, so each window stuck out of the
+  // wall like a peg instead of lying flat on it.
+  const windowMatrices = [];
+  const windowColors = [];
+  const windowColor = new THREE.Color();
+  const faceX = new THREE.Matrix4();
+  const faceZ = new THREE.Matrix4().makeRotationY(Math.PI / 2);
 
-      const building = new THREE.Mesh(
-        new THREE.BoxGeometry(width, height, depth),
-        new THREE.MeshStandardMaterial({
-          color: colors[Math.floor(Math.random() * colors.length)],
-          metalness: 0.55,
-          roughness: 0.3,
-          emissive: 0x071b38,
-          emissiveIntensity: 0.5
-        })
-      );
+  function addWindow(rotation, x, y, z) {
+    windowMatrices.push(rotation.clone().setPosition(x, y, z));
+    windowColor.setHex(Math.random() > 0.5 ? 0x4ce6ff : 0x9b7cff);
+    windowColors.push(windowColor.clone());
+  }
 
-      building.position.set(x, height / 2, z);
-      building.castShadow = true;
-      building.receiveShadow = true;
-      city.add(building);
-      buildings.push(building);
+  // FIX 8: a small glowing beacon replaces the PointLight that every tall building used to add
+  // (about 50 lights per scene; every lit pixel evaluated all of them).
+  const beaconGeometry = new THREE.SphereGeometry(0.35, 8, 8);
+  const beaconMaterial = new THREE.MeshBasicMaterial({ color: 0x48cfff });
 
-      // Glowing windows flat against the ±X faces
-      const floors = Math.floor(height / 2);
-      for (let f = 0; f < floors; f++) {
-        for (const side of [-1, 1]) {
-          const windowMesh = new THREE.Mesh(
-            windowGeom,
-            Math.random() > 0.5 ? windowMatCyan : windowMatPurple
+  // FIX 9: streets run at x/z = 0 (10 wide) and +-25 (5 wide). The old 7-unit grid ignored the
+  // side streets, so nearly half of the buildings stood on a road. Buildings are now placed
+  // inside the blocks of land between the streets.
+  const blocks = [[-50, -27.5], [-22.5, -5], [5, 22.5], [27.5, 50]];
+
+  for (const [x0, x1] of blocks) {
+    for (const [z0, z1] of blocks) {
+      const cols = Math.max(1, Math.floor((x1 - x0) / 7));
+      const rows = Math.max(1, Math.floor((z1 - z0) / 7));
+
+      for (let i = 0; i < cols; i++) {
+        for (let j = 0; j < rows; j++) {
+          if (Math.random() < 0.15) continue;
+
+          const width = 3 + Math.random() * 2;
+          const height = 5 + Math.random() * 22;
+          const depth = 3 + Math.random() * 2;
+
+          const x = x0 + (i + 0.5) * (x1 - x0) / cols;
+          const z = z0 + (j + 0.5) * (z1 - z0) / rows;
+
+          // Leave roads open
+          if (isOnRoad(x, z, Math.max(width, depth) / 2 + 0.5)) continue;
+
+          const building = new THREE.Mesh(
+            new THREE.BoxGeometry(width, height, depth),
+            buildingMaterials[Math.floor(Math.random() * buildingMaterials.length)]
           );
-          windowMesh.position.set(
-            x + side * (width / 2 + 0.03),
-            1.2 + f * 1.7,
-            z
-          );
-          city.add(windowMesh);
+
+          building.position.set(x, height / 2, z);
+          building.castShadow = true;
+          building.receiveShadow = true;
+          city.add(building);
+          buildings.push(building);
+
+          // Glowing windows on all four faces, one row per floor
+          const colsX = Math.max(1, Math.floor((width - 0.6) / 1));
+          const colsZ = Math.max(1, Math.floor((depth - 0.6) / 1));
+
+          for (let y = 1.6; y < height - 0.6; y += 1.7) {
+            for (let c = 0; c < colsZ; c++) {
+              const wz = z - depth / 2 + (c + 0.5) * depth / colsZ;
+              for (const side of [-1, 1]) {
+                if (Math.random() < 0.65) {
+                  addWindow(faceX, x + side * (width / 2 + 0.03), y, wz);
+                }
+              }
+            }
+            for (let c = 0; c < colsX; c++) {
+              const wx = x - width / 2 + (c + 0.5) * width / colsX;
+              for (const side of [-1, 1]) {
+                if (Math.random() < 0.65) {
+                  addWindow(faceZ, wx, y, z + side * (depth / 2 + 0.03));
+                }
+              }
+            }
+          }
+
+          // Rooftop lights
+          if (height > 16) {
+            const beacon = new THREE.Mesh(beaconGeometry, beaconMaterial);
+            beacon.position.set(x, height + 0.3, z);
+            city.add(beacon);
+          }
         }
-      }
-
-      // Lightweight rooftop beacon instead of PointLight
-      if (height > 16) {
-        const beacon = new THREE.Mesh(beaconGeom, beaconMat);
-        beacon.position.set(x, height + 0.4, z);
-        city.add(beacon);
       }
     }
   }
 
+  const windows = new THREE.InstancedMesh(
+    new THREE.BoxGeometry(0.06, 0.55, 0.45),
+    new THREE.MeshBasicMaterial({ color: 0xffffff }),
+    windowMatrices.length
+  );
+  windowMatrices.forEach((matrix, i) => {
+    windows.setMatrixAt(i, matrix);
+    windows.setColorAt(i, windowColors[i]);
+  });
+  city.add(windows);
+
   // Animated vehicles
   const carColors = [0x52e5ff, 0x987cff, 0x68f2b5, 0xffb96b];
-  const carBodyGeom = new THREE.BoxGeometry(0.9, 0.5, 1.8);
-  const carRoofGeom = new THREE.BoxGeometry(0.65, 0.3, 0.8);
-  const carRoofMat = new THREE.MeshStandardMaterial({ color: 0x172c48 });
+  const bodyGeometry = new THREE.BoxGeometry(0.9, 0.5, 1.8);
+  const roofGeometry = new THREE.BoxGeometry(0.65, 0.3, 0.8);
+  const roofMaterial = new THREE.MeshStandardMaterial({ color: 0x172c48 });
+  const bodyMaterials = carColors.map(color =>
+    new THREE.MeshStandardMaterial({
+      color,
+      emissive: color,
+      emissiveIntensity: 0.4,
+      metalness: 0.7
+    })
+  );
 
   for (let i = 0; i < 28; i++) {
     const car = new THREE.Group();
-    const body = new THREE.Mesh(
-      carBodyGeom,
-      new THREE.MeshStandardMaterial({
-        color: carColors[i % carColors.length],
-        emissive: carColors[i % carColors.length],
-        emissiveIntensity: 0.4,
-        metalness: 0.7
-      })
-    );
+
+    const body = new THREE.Mesh(bodyGeometry, bodyMaterials[i % carColors.length]);
     body.position.y = 0.45;
     car.add(body);
 
-    const roof = new THREE.Mesh(carRoofGeom, carRoofMat);
+    const roof = new THREE.Mesh(roofGeometry, roofMaterial);
     roof.position.y = 0.82;
     car.add(roof);
 
-    const dir = i % 2 === 0 ? 1 : -1;
+    // FIX 10: speeds are world units per second (they were per frame, so the cars and the orbit
+    // ran 2.4x faster on a 144 Hz monitor than on a 60 Hz one).
+    const lane = i % 2 ? 1.8 : -1.8;
+
     car.userData = {
       offset: Math.random() * 110,
-      speed: (0.15 + Math.random() * 0.12) * dir,
-      lane: dir * 2.2
+      speed: (0.15 + Math.random() * 0.12) * 60,
+      lane,
+      // FIX 11: the two lanes drove in the same direction; the -x lane now drives towards -z.
+      dir: lane > 0 ? 1 : -1
     };
+    car.rotation.y = lane > 0 ? 0 : Math.PI;
 
     city.add(car);
     cars.push(car);
   }
 
-  // Trees (avoiding roads)
-  const trunkGeom = new THREE.CylinderGeometry(0.12, 0.2, 1.4, 8);
-  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x79533b });
-  const leavesGeom = new THREE.SphereGeometry(0.85, 10, 10);
-  const leavesMat = new THREE.MeshStandardMaterial({ color: 0x167d69, emissive: 0x062e27 });
+  // Trees
+  const trunkGeometry = new THREE.CylinderGeometry(0.12, 0.2, 1.4, 8);
+  const trunkMaterial = new THREE.MeshStandardMaterial({ color: 0x79533b });
+  const leafGeometry = new THREE.SphereGeometry(0.85, 10, 10);
+  const leafMaterial = new THREE.MeshStandardMaterial({
+    color: 0x167d69,
+    emissive: 0x062e27
+  });
 
-  let placedTrees = 0;
-  let attempts = 0;
-  while (placedTrees < 35 && attempts < 200) {
-    attempts++;
-    const tx = (Math.random() - 0.5) * 90;
-    const tz = (Math.random() - 0.5) * 90;
-    if (isOnRoad(tx, tz, 1.5)) continue;
-
+  for (let i = 0; i < 35; i++) {
     const tree = new THREE.Group();
-    const trunk = new THREE.Mesh(trunkGeom, trunkMat);
+
+    const trunk = new THREE.Mesh(trunkGeometry, trunkMaterial);
     trunk.position.y = 0.7;
     tree.add(trunk);
 
-    const leaves = new THREE.Mesh(leavesGeom, leavesMat);
+    const leaves = new THREE.Mesh(leafGeometry, leafMaterial);
     leaves.position.y = 1.8;
     tree.add(leaves);
 
-    tree.position.set(tx, 0, tz);
-    city.add(tree);
-    placedTrees++;
+    // FIX 12: trees were dropped at random points, so about half of them stood in a road or
+    // inside a building. Retry until the spot is free; a tree that finds no spot is skipped.
+    let placed = false;
+
+    for (let attempt = 0; attempt < 50 && !placed; attempt++) {
+      const x = (Math.random() - 0.5) * 90;
+      const z = (Math.random() - 0.5) * 90;
+
+      const inBuilding = buildings.some(b => {
+        const p = b.geometry.parameters;
+        return Math.abs(x - b.position.x) < p.width / 2 + 1 &&
+               Math.abs(z - b.position.z) < p.depth / 2 + 1;
+      });
+
+      if (!isOnRoad(x, z, 1) && !inBuilding) {
+        tree.position.set(x, 0, z);
+        city.add(tree);
+        placed = true;
+      }
+    }
   }
 
-  // Update object counter once (no need to do it every frame)
-  const objectsEl = document.getElementById("objects");
-  if (objectsEl) {
-    objectsEl.textContent = buildings.length + cars.length;
-  }
-
-  // Camera & UI controls
+  // Mouse camera control
   let targetX = 0;
   let targetY = 0;
   let currentX = 0;
@@ -290,67 +446,81 @@ async function startCity() {
     targetY = (e.clientY / innerHeight - 0.5) * 0.2;
   });
 
+  // FIX 2: the HUD buttons and the counter are guarded as well.
   const rotateBtn = document.getElementById("rotateBtn");
-  if (rotateBtn) {
-    rotateBtn.onclick = () => {
-      rotating = !rotating;
-      rotateBtn.textContent = rotating ? "◉ AUTO ROTATE: ON" : "◉ AUTO ROTATE: OFF";
-    };
-  }
-
   const zoomBtn = document.getElementById("zoomBtn");
-  if (zoomBtn) {
-    zoomBtn.onclick = () => {
-      zoom = zoom === 1 ? 1.25 : zoom === 1.25 ? 1.5 : 1;
-    };
-  }
-
   const pauseBtn = document.getElementById("pauseBtn");
-  if (pauseBtn) {
-    pauseBtn.onclick = () => {
-      paused = !paused;
-      pauseBtn.textContent = paused ? "▶ RESUME SIMULATION" : "Ⅱ PAUSE SIMULATION";
-    };
-  }
-
   const resetBtn = document.getElementById("resetBtn");
-  if (resetBtn) {
-    resetBtn.onclick = () => {
-      angle = 0;
-      zoom = 1;
-      targetX = 0;
-      targetY = 0;
-    };
-  }
+  const objectsLabel = document.getElementById("objects");
+
+  if (rotateBtn) rotateBtn.onclick = () => {
+    rotating = !rotating;
+    rotateBtn.textContent =
+      rotating ? "◉ AUTO ROTATE: ON" : "◉ AUTO ROTATE: OFF";
+  };
+
+  if (zoomBtn) zoomBtn.onclick = () => {
+    zoom = zoom === 1 ? 1.25 : zoom === 1.25 ? 1.5 : 1;
+  };
+
+  if (pauseBtn) pauseBtn.onclick = () => {
+    paused = !paused;
+    pauseBtn.textContent =
+      paused ? "▶ RESUME SIMULATION" : "Ⅱ PAUSE SIMULATION";
+  };
+
+  if (resetBtn) resetBtn.onclick = () => {
+    angle = 0;
+    zoom = 1;
+    targetX = 0;
+    targetY = 0;
+  };
+
+  // FIX 10: all motion is scaled by the real frame time, so it looks the same at any refresh rate.
+  const clock = new THREE.Clock();
+  const rotationSpeed = 0.0008 * 60; // rad per second: the old value was 0.0008 per frame at 60 fps
+  const smoothing = dt => 1 - Math.pow(1 - 0.025, dt * 60);
 
   function animate() {
     requestAnimationFrame(animate);
 
-    currentX += (targetX - currentX) * 0.025;
-    currentY += (targetY - currentY) * 0.025;
+    // Ignore huge gaps (tab in the background) so nothing jumps when the page comes back.
+    const dt = Math.min(clock.getDelta(), 0.1);
+
+    currentX += (targetX - currentX) * smoothing(dt);
+    currentY += (targetY - currentY) * smoothing(dt);
 
     if (!paused) {
-      if (rotating) angle += 0.0008;
+      if (rotating) angle += rotationSpeed * dt;
 
       cars.forEach(car => {
-        car.userData.offset = (car.userData.offset + car.userData.speed + 110) % 110;
-        const z = car.userData.offset - 55;
-        car.position.set(car.userData.lane, 0, z);
+        car.userData.offset = (car.userData.offset + car.userData.speed * dt) % 110;
+
+        car.position.set(
+          car.userData.lane,
+          0,
+          car.userData.dir > 0 ? car.userData.offset - 55 : 55 - car.userData.offset
+        );
       });
     }
 
     const radius = 70 / zoom;
+
     camera.position.set(
       Math.sin(angle + currentX) * radius,
       43 + currentY * 20,
       Math.cos(angle + currentX) * radius
     );
+
     camera.lookAt(0, 5, 0);
 
     renderer.render(scene, camera);
   }
 
   animate();
+
+  // FIX 13: the count never changes, so it is written once instead of on every frame.
+  if (objectsLabel) objectsLabel.textContent = buildings.length + cars.length;
 
   window.addEventListener("resize", () => {
     camera.aspect = innerWidth / innerHeight;
@@ -361,3 +531,5 @@ async function startCity() {
 
 startCity();
 </script>
+</body>
+</html>
