@@ -1,6 +1,11 @@
 from pathlib import Path
+import base64, html, os
 
-html = r'''<!DOCTYPE html>
+img_path = "/mnt/data/Passport Photo.webp"
+with open(img_path, "rb") as f:
+    photo_b64 = base64.b64encode(f.read()).decode("ascii")
+
+page = r'''<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -12,91 +17,298 @@ html = r'''<!DOCTYPE html>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#080b12;--panel:#101621;--text:#f3f5f7;--muted:#9aa7b7;--line:rgba(255,255,255,.12);--cyan:#69e4ff;--violet:#9b8cff;--lime:#c8ff72}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:Manrope, sans-serif;overflow-x:hidden}a{color:inherit;text-decoration:none}button{font:inherit}
-#scene{position:fixed;inset:0;z-index:-2;opacity:.92}.noise{position:fixed;inset:0;pointer-events:none;z-index:5;opacity:.055;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E")}
-.wrap{width:min(1180px,calc(100% - 48px));margin:auto}.topbar{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:relative;z-index:10}.brand{font:700 17px 'Space Grotesk';letter-spacing:-.06em}.brand span{color:var(--cyan)}.nav{display:flex;gap:30px;font-size:12px;color:#bdc6d1}.nav a:hover{color:var(--cyan)}.availability{font:11px 'DM Mono';color:var(--lime);display:flex;align-items:center;gap:9px}.dot{width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 14px var(--lime)}
-.hero{min-height:760px;display:grid;grid-template-columns:1.12fr .88fr;align-items:center;gap:30px;padding:85px 0 100px;position:relative}.eyebrow{font:11px 'DM Mono';letter-spacing:.17em;text-transform:uppercase;color:var(--cyan);display:flex;gap:12px;align-items:center}.eyebrow:before{content:"";width:30px;height:1px;background:var(--cyan)}h1{font:600 clamp(58px,8vw,112px)/.94 'Space Grotesk';letter-spacing:-.085em;margin:28px 0 25px;max-width:750px}h1 em{font-style:normal;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.72)}.hero-copy{max-width:520px;color:var(--muted);font-size:15px;line-height:1.9}.hero-actions{display:flex;gap:14px;align-items:center;margin-top:35px}.btn{border:1px solid var(--line);padding:14px 20px;border-radius:4px;font-size:12px;font-weight:700;transition:.25s}.btn.primary{background:var(--cyan);color:#061018;border-color:var(--cyan)}.btn:hover{transform:translateY(-4px);box-shadow:0 12px 35px #69e4ff20}.hero-meta{display:flex;gap:35px;margin-top:70px}.meta strong{display:block;font:600 24px 'Space Grotesk'}.meta small{color:var(--muted);font:10px 'DM Mono';text-transform:uppercase;letter-spacing:.1em}
-.visual{height:550px;position:relative;perspective:1000px;display:grid;place-items:center}.orb{position:absolute;width:330px;height:330px;border-radius:50%;background:radial-gradient(circle at 32% 25%,#c3f7ff 0,#69e4ff 8%,#3c6fc9 34%,#171b4b 67%,#090c19 76%);box-shadow:inset -25px -35px 70px #02040c, inset 12px 12px 35px #ffffff60,0 0 100px #4e8eff42;animation:float 7s ease-in-out infinite;transform-style:preserve-3d}.orb:after{content:"";position:absolute;inset:-32px;border:1px solid #75dfff70;border-radius:50%;transform:rotateX(72deg) rotateZ(-25deg);box-shadow:0 0 25px #69e4ff20}.ring{position:absolute;width:450px;height:180px;border:1px solid #a0a8ff80;border-radius:50%;transform:rotate(-28deg) rotateX(65deg);animation:orbit 14s linear infinite}.ring.r2{width:510px;height:220px;transform:rotate(45deg) rotateX(68deg);border-color:#69e4ff50;animation-direction:reverse}.satellite{position:absolute;width:75px;height:75px;border:1px solid #ffffff55;background:linear-gradient(135deg,#ffffff20,#ffffff03);backdrop-filter:blur(10px);border-radius:18px;display:grid;place-items:center;color:var(--cyan);font:22px 'DM Mono';box-shadow:0 15px 45px #0008;animation:float 5s ease-in-out infinite}.satellite.s1{top:70px;right:8%;animation-delay:-1s}.satellite.s2{bottom:85px;left:3%;animation-delay:-3s;color:var(--lime)}.satellite.s3{top:45%;right:0;animation-delay:-2s;color:var(--violet)}.visual-label{position:absolute;bottom:25px;right:5px;font:10px 'DM Mono';color:#7f8a9b;letter-spacing:.12em}
-@keyframes float{0%,100%{translate:0 0;rotate:0deg}50%{translate:0 -18px;rotate:4deg}}@keyframes orbit{to{transform:rotate(332deg) rotateX(65deg)}}
-.section{padding:115px 0;border-top:1px solid var(--line)}.section-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:55px}.kicker{font:10px 'DM Mono';color:var(--cyan);letter-spacing:.16em;text-transform:uppercase}.section h2{font:500 clamp(38px,5vw,64px)/1.05 'Space Grotesk';letter-spacing:-.065em;margin:14px 0 0}.section-intro{max-width:310px;color:var(--muted);font-size:12px;line-height:1.8}
-.project{display:grid;grid-template-columns:70px 1fr 190px 25px;gap:20px;align-items:center;padding:28px 0;border-top:1px solid var(--line);transition:.3s}.project:last-child{border-bottom:1px solid var(--line)}.project:hover{padding-left:12px;background:linear-gradient(90deg,#69e4ff0a,transparent)}.num{font:12px 'DM Mono';color:var(--cyan)}.project h3{font:600 22px 'Space Grotesk';margin:0 0 7px}.project p{font-size:12px;color:var(--muted);margin:0;line-height:1.7}.tags{display:flex;flex-wrap:wrap;gap:6px}.tag{border:1px solid var(--line);padding:6px 8px;border-radius:3px;font:9px 'DM Mono';color:#aeb9c7}.arrow{color:var(--cyan);font-size:22px;transition:.25s}.project:hover .arrow{transform:translate(4px,-4px)}
-.method{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line)}.step{padding:28px 22px;min-height:210px;border-right:1px solid var(--line);position:relative;overflow:hidden}.step:last-child{border:0}.step:after{content:"";position:absolute;width:120px;height:120px;border:1px solid #69e4ff30;border-radius:50%;right:-65px;bottom:-65px;transition:.5s}.step:hover:after{transform:scale(1.8);border-color:#69e4ff90}.step small{font:10px 'DM Mono';color:var(--cyan)}.step h3{font:600 19px 'Space Grotesk';margin:36px 0 10px}.step p{font-size:11px;line-height:1.8;color:var(--muted);margin:0}
-.skills-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.skill-card{background:linear-gradient(135deg,#ffffff0a,#ffffff02);border:1px solid var(--line);padding:22px;border-radius:5px;transition:.3s}.skill-card:hover{border-color:#69e4ff70;transform:translateY(-5px)}.skill-card h3{font:600 16px 'Space Grotesk';margin:0 0 14px}.skill-card p{font-size:11px;line-height:2;color:var(--muted);margin:0}
-.timeline{display:grid;grid-template-columns:180px 1fr;gap:25px;padding:30px 0;border-top:1px solid var(--line)}.timeline:last-child{border-bottom:1px solid var(--line)}.timeline time{font:10px 'DM Mono';color:var(--cyan)}.timeline h3{font:600 19px 'Space Grotesk';margin:0 0 6px}.timeline p{font-size:12px;color:var(--muted);line-height:1.8;margin:0}
-.contact{padding:100px 0 80px;text-align:center}.contact h2{font:600 clamp(48px,8vw,100px)/.98 'Space Grotesk';letter-spacing:-.08em;margin:22px auto;max-width:850px}.contact h2 span{color:var(--cyan)}.contact p{color:var(--muted);font-size:13px}.contact-links{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:35px}.footer{border-top:1px solid var(--line);padding:25px 0;display:flex;justify-content:space-between;color:#7f8a9b;font:10px 'DM Mono'}
-.reveal{opacity:0;transform:translateY(25px);transition:opacity .8s ease,transform .8s ease}.reveal.visible{opacity:1;transform:translateY(0)}.cursor-glow{position:fixed;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,#69e4ff0d,transparent 70%);pointer-events:none;z-index:-1;transform:translate(-50%,-50%)}
-@media(max-width:800px){.nav{display:none}.hero{grid-template-columns:1fr;padding:75px 0 50px;min-height:auto}.visual{height:420px;grid-row:1}.orb{width:240px;height:240px}.ring{width:340px}.ring.r2{width:390px}.hero-copy{font-size:13px}.hero-meta{margin-top:45px}.section{padding:80px 0}.section-head{display:block}.section-intro{margin-top:18px}.project{grid-template-columns:35px 1fr 20px}.project .tags{grid-column:2}.project .arrow{grid-column:3;grid-row:1}.method{grid-template-columns:1fr 1fr}.step:nth-child(2){border-right:0}.step:nth-child(-n+2){border-bottom:1px solid var(--line)}.skills-grid{grid-template-columns:1fr 1fr}.timeline{grid-template-columns:1fr;gap:12px}.footer{gap:12px;flex-wrap:wrap}}
-@media(max-width:480px){.wrap{width:calc(100% - 34px)}.topbar{height:68px}.availability{font-size:9px}.hero{padding-top:45px}h1{font-size:60px}.visual{height:340px}.orb{width:190px;height:190px}.ring{width:280px;height:120px}.ring.r2{width:320px}.satellite{width:55px;height:55px;font-size:16px}.hero-meta{gap:20px}.meta strong{font-size:20px}.method,.skills-grid{grid-template-columns:1fr}.step{border-right:0!important;border-bottom:1px solid var(--line)}.step:last-child{border-bottom:0}.project h3{font-size:17px}.contact{padding:75px 0}.contact h2{font-size:52px}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Manrope,sans-serif;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit}
+#scene{position:fixed;inset:0;width:100%;height:100%;z-index:-2;opacity:.9}
+.noise{position:fixed;inset:0;pointer-events:none;z-index:5;opacity:.055;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E")}
+.wrap{width:min(1180px,calc(100% - 48px));margin:auto}
+.topbar{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:relative;z-index:10}
+.brand{font:700 17px 'Space Grotesk';letter-spacing:-.06em}.brand span{color:var(--cyan)}
+.nav{display:flex;gap:30px;font-size:12px;color:#bdc6d1}.nav a:hover{color:var(--cyan)}
+.availability{font:11px 'DM Mono';color:var(--lime);display:flex;align-items:center;gap:9px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 14px var(--lime)}
+.hero{min-height:720px;display:grid;grid-template-columns:1.12fr .88fr;align-items:center;gap:30px;padding:75px 0 95px;position:relative}
+.eyebrow{font:11px 'DM Mono';letter-spacing:.17em;text-transform:uppercase;color:var(--cyan);display:flex;gap:12px;align-items:center}
+.eyebrow:before{content:"";width:30px;height:1px;background:var(--cyan)}
+h1{font:600 clamp(58px,8vw,108px)/.94 'Space Grotesk';letter-spacing:-.085em;margin:28px 0 25px;max-width:750px}
+h1 em{font-style:normal;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.72)}
+.hero-copy{max-width:520px;color:var(--muted);font-size:15px;line-height:1.9}
+.hero-actions{display:flex;gap:14px;align-items:center;margin-top:35px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);padding:14px 20px;border-radius:4px;font-size:12px;font-weight:700;transition:.25s;display:inline-block}
+.btn.primary{background:var(--cyan);color:#061018;border-color:var(--cyan)}
+.btn:hover{transform:translateY(-4px);box-shadow:0 12px 35px #69e4ff20}
+.hero-meta{display:flex;gap:35px;margin-top:65px;flex-wrap:wrap}
+.meta strong{display:block;font:600 24px 'Space Grotesk'}.meta small{color:var(--muted);font:10px 'DM Mono';text-transform:uppercase;letter-spacing:.1em}
+.visual{height:550px;position:relative;perspective:1200px;display:grid;place-items:center}
+.portrait-container{width:340px;height:440px;position:relative;transform-style:preserve-3d;animation:portraitFloat 6s ease-in-out infinite}
+.portrait-frame{position:absolute;inset:0;padding:2px;border-radius:170px 170px 25px 25px;background:linear-gradient(145deg,#69e4ff,#9b8cff 45%,#202c55);box-shadow:0 0 35px #69e4ff35,0 0 100px #526aff20;overflow:hidden}
+.portrait-frame img{width:100%;height:100%;display:block;object-fit:cover;object-position:center 28%;border-radius:inherit;filter:contrast(1.04) saturate(.92)}
+.portrait-glow{position:absolute;width:380px;height:380px;border-radius:50%;background:#398aff;filter:blur(110px);opacity:.19;z-index:-1}
+.portrait-ring{position:absolute;width:450px;height:450px;border:1px solid #69e4ff45;border-radius:50%;transform:rotateX(70deg) rotateZ(-20deg);animation:ringRotate 16s linear infinite}
+.portrait-ring.r2{width:510px;height:510px;border-color:#9b8cff35;animation-direction:reverse;animation-duration:23s}
+.portrait-tag{position:absolute;right:-55px;top:90px;padding:13px 17px;background:rgba(15,25,45,.88);border:1px solid #69e4ff55;backdrop-filter:blur(15px);border-radius:8px;font:10px/1.7 'DM Mono';color:var(--cyan);box-shadow:0 10px 40px #0008}
+.portrait-tag.bottom{right:auto;left:-55px;top:auto;bottom:85px;color:var(--lime);border-color:#c8ff7255}
+.visual-label{position:absolute;bottom:12px;right:0;font:10px 'DM Mono';color:#7f8a9b;letter-spacing:.12em}
+@keyframes portraitFloat{0%,100%{transform:translateY(0) rotateY(-5deg)}50%{transform:translateY(-14px) rotateY(5deg)}}
+@keyframes ringRotate{to{transform:rotateX(70deg) rotateZ(340deg)}}
+.section{padding:110px 0;border-top:1px solid var(--line)}
+.section-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:50px;gap:30px}
+.kicker{font:10px 'DM Mono';color:var(--cyan);letter-spacing:.16em;text-transform:uppercase}
+.section h2{font:500 clamp(38px,5vw,64px)/1.05 'Space Grotesk';letter-spacing:-.065em;margin:14px 0 0}
+.section-intro{max-width:330px;color:var(--muted);font-size:12px;line-height:1.8}
+.project{display:grid;grid-template-columns:65px 1fr 190px 25px;gap:20px;align-items:center;padding:27px 0;border-top:1px solid var(--line);transition:.25s}
+.project:last-child{border-bottom:1px solid var(--line)}
+.project:hover{padding-left:10px}
+.project-num{font:11px 'DM Mono';color:var(--cyan)}
+.project h3{font:500 23px 'Space Grotesk';margin:0 0 8px;letter-spacing:-.04em}
+.project p{font-size:12px;color:var(--muted);line-height:1.7;margin:0;max-width:650px}
+.project-type{font:10px 'DM Mono';color:var(--muted);text-align:right;line-height:1.8}
+.project-arrow{color:var(--cyan);font-size:20px;transition:.2s}.project:hover .project-arrow{transform:translate(4px,-4px)}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+.tag{font:9px 'DM Mono';color:#b9c5d4;border:1px solid var(--line);padding:6px 9px;border-radius:3px}
+.approach-grid{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line)}
+.approach-card{padding:25px 20px;min-height:190px;border-right:1px solid var(--line)}
+.approach-card:last-child{border:0}
+.approach-card .num{font:10px 'DM Mono';color:var(--cyan)}
+.approach-card h3{font:500 18px 'Space Grotesk';margin:35px 0 10px}
+.approach-card p{font-size:11px;line-height:1.8;color:var(--muted);margin:0}
+.skills-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.skill-card{padding:23px;border:1px solid var(--line);background:linear-gradient(145deg,#111a28aa,#0a101aaa);min-height:150px}
+.skill-card h3{font:500 17px 'Space Grotesk';margin:0 0 15px}
+.skill-card p{font-size:11px;line-height:1.9;color:var(--muted);margin:0}
+.timeline{border-top:1px solid var(--line)}
+.timeline-item{display:grid;grid-template-columns:190px 1fr;gap:35px;padding:25px 0;border-bottom:1px solid var(--line)}
+.timeline-date{font:10px 'DM Mono';color:var(--cyan);line-height:1.8}
+.timeline-item h3{font:500 20px 'Space Grotesk';margin:0 0 7px}
+.timeline-item p{font-size:12px;color:var(--muted);line-height:1.8;margin:0}
+.contact{padding:100px 0 110px;border-top:1px solid var(--line)}
+.contact h2{font:500 clamp(48px,8vw,95px)/.98 'Space Grotesk';letter-spacing:-.08em;margin:18px 0 25px;max-width:900px}
+.contact h2 span{color:var(--cyan)}
+.contact-copy{color:var(--muted);font-size:13px;line-height:1.8;max-width:500px}
+.contact-links{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+footer{border-top:1px solid var(--line);padding:25px 0;display:flex;justify-content:space-between;color:var(--muted);font:10px 'DM Mono';gap:20px}
+.reveal{opacity:0;transform:translateY(25px);transition:opacity .7s ease,transform .7s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+#cursorGlow{position:fixed;width:300px;height:300px;border-radius:50%;pointer-events:none;z-index:-1;background:radial-gradient(circle,#3279ff12,transparent 70%);transform:translate(-50%,-50%)}
+@media(max-width:850px){
+ .nav{gap:14px}.availability{display:none}
+ .hero{grid-template-columns:1fr;padding-top:65px;gap:0}
+ .visual{height:500px;grid-row:1}
+ .hero-content{grid-row:2}
+ .approach-grid{grid-template-columns:repeat(2,1fr)}
+ .approach-card:nth-child(2){border-right:0}
+ .approach-card:nth-child(-n+2){border-bottom:1px solid var(--line)}
+ .skills-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:600px){
+ .wrap{width:calc(100% - 34px)}
+ .topbar{height:70px}.nav{display:none}
+ .hero{padding:45px 0 75px}
+ h1{font-size:62px}
+ .visual{height:430px}
+ .portrait-container{width:260px;height:350px}
+ .portrait-ring{width:340px;height:340px}
+ .portrait-ring.r2{width:390px;height:390px}
+ .portrait-tag{right:-25px;top:65px;font-size:8px;padding:10px}
+ .portrait-tag.bottom{left:-25px;bottom:65px}
+ .section{padding:75px 0}
+ .section-head{display:block}
+ .section-intro{margin-top:20px}
+ .project{grid-template-columns:35px 1fr 20px;gap:10px}
+ .project-type{display:none}
+ .project h3{font-size:19px}
+ .approach-grid,.skills-grid{grid-template-columns:1fr}
+ .approach-card{border-right:0;border-bottom:1px solid var(--line)}
+ .approach-card:last-child{border-bottom:0}
+ .timeline-item{grid-template-columns:1fr;gap:10px}
+ .hero-meta{gap:22px}
+ footer{flex-direction:column}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+}
 </style>
 </head>
 <body>
-<canvas id="scene"></canvas><div class="noise"></div><div class="cursor-glow" id="glow"></div>
-<header class="wrap topbar">
-  <a class="brand" href="#">DM<span>•</span></a>
-  <nav class="nav"><a href="#work">WORK</a><a href="#approach">APPROACH</a><a href="#skills">CAPABILITIES</a><a href="#about">ABOUT</a><a href="#contact">CONTACT</a></nav>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div id="cursorGlow"></div>
+<div class="noise"></div>
+<header class="topbar wrap">
+  <a class="brand" href="#home">DEVENDRA<span>.</span></a>
+  <nav class="nav" aria-label="Main navigation">
+    <a href="#work">Projects</a><a href="#approach">Approach</a><a href="#skills">Skills</a><a href="#experience">Experience</a><a href="#contact">Contact</a>
+  </nav>
   <div class="availability"><i class="dot"></i> OPEN TO OPPORTUNITIES</div>
 </header>
+
 <main>
-<section class="wrap hero">
- <div class="hero-content">
-  <div class="eyebrow">DEVOPS · CLOUD · AUTOMATION</div>
-  <h1>Building<br>the <em>invisible</em><br>infrastructure.</h1>
-  <p class="hero-copy">I'm Devendra Mandlik — an aspiring Cloud & DevOps Engineer focused on building reliable systems, automating workflows, and turning complex infrastructure into simple experiences.</p>
-  <div class="hero-actions"><a class="btn primary" href="#work">EXPLORE MY WORK ↗</a><a class="btn" href="mailto:devendramandlik30@gmail.com">LET'S CONNECT</a></div>
-  <div class="hero-meta"><div class="meta"><strong>04<span style="color:var(--cyan)">+</span></strong><small>Selected projects</small></div><div class="meta"><strong>06<span style="color:var(--cyan)">+</span></strong><small>Core technologies</small></div><div class="meta"><strong>2027</strong><small>Graduation</small></div></div>
- </div>
- <div class="visual" id="visual"><div class="orb"></div><div class="ring"></div><div class="ring r2"></div><div class="satellite s1">⌘</div><div class="satellite s2">$_</div><div class="satellite s3">◇</div><div class="visual-label">FIG 01 — SYSTEMS IN MOTION</div></div>
+<section class="hero wrap" id="home">
+  <div class="hero-content reveal">
+    <div class="eyebrow">Cloud · DevOps · Automation</div>
+    <h1>Building the<br><em>systems</em><br>behind ideas.</h1>
+    <p class="hero-copy">I'm Devendra Mandlik, an aspiring Cloud & DevOps Engineer focused on building reliable infrastructure, automating workflows and turning complex engineering ideas into practical systems.</p>
+    <div class="hero-actions">
+      <a class="btn primary" href="#work">Explore my work ↗</a>
+      <a class="btn" href="#contact">Let's connect</a>
+    </div>
+    <div class="hero-meta">
+      <div class="meta"><strong>04+</strong><small>Engineering projects</small></div>
+      <div class="meta"><strong>Cloud</strong><small>Infrastructure focus</small></div>
+      <div class="meta"><strong>2027</strong><small>Expected graduation</small></div>
+    </div>
+  </div>
+
+  <div class="visual reveal">
+    <div class="portrait-glow"></div>
+    <div class="portrait-ring"></div><div class="portrait-ring r2"></div>
+    <div class="portrait-container">
+      <div class="portrait-frame">
+        <img src="data:image/webp;base64,PHOTO_DATA" alt="Portrait of Devendra Mandlik">
+      </div>
+      <div class="portrait-tag">CLOUD & DEVOPS<br>ENGINEER</div>
+      <div class="portrait-tag bottom">BUILD · AUTOMATE<br>IMPROVE</div>
+    </div>
+    <div class="visual-label">ENGINEERING / PROFILE_001</div>
+  </div>
 </section>
-<section class="section" id="work"><div class="wrap">
- <div class="section-head reveal"><div><div class="kicker">01 / SELECTED WORK</div><h2>Systems I've<br>been building.</h2></div><p class="section-intro">A selection of experiments and engineering projects exploring automation, cloud infrastructure, computer vision and developer tooling.</p></div>
- <a class="project reveal" href="https://github.com/devendramandlik30-del" target="_blank"><div class="num">01</div><div><h3>AI Shorts Factory</h3><p>Automated short-form video pipeline with content generation, voice, rendering and scheduled publishing workflows.</p></div><div class="tags"><span class="tag">PYTHON</span><span class="tag">DOCKER</span><span class="tag">CI/CD</span></div><div class="arrow">↗</div></a>
- <a class="project reveal" href="https://github.com/devendramandlik30-del/multi-language-compiler" target="_blank"><div class="num">02</div><div><h3>CodeSpace — Online Compiler</h3><p>Browser-based multi-language coding environment with Monaco Editor and remote code execution integration.</p></div><div class="tags"><span class="tag">REACT</span><span class="tag">VITE</span><span class="tag">JUDGE0</span></div><div class="arrow">↗</div></a>
- <a class="project reveal" href="https://github.com/devendramandlik30-del" target="_blank"><div class="num">03</div><div><h3>Autonomous Search & Rescue Robot</h3><p>Edge-AI detection and tracking system with event alerts, route logging and communication-loss recovery.</p></div><div class="tags"><span class="tag">YOLOV8</span><span class="tag">OPENCV</span><span class="tag">FLASK</span></div><div class="arrow">↗</div></a>
- <a class="project reveal" href="https://github.com/devendramandlik30-del" target="_blank"><div class="num">04</div><div><h3>Linux System Monitor</h3><p>Lightweight Bash utility to inspect system resources and monitor essential Linux performance metrics.</p></div><div class="tags"><span class="tag">LINUX</span><span class="tag">BASH</span></div><div class="arrow">↗</div></a>
-</div></section>
-<section class="section" id="approach"><div class="wrap"><div class="section-head reveal"><div><div class="kicker">02 / HOW I WORK</div><h2>Think clearly.<br>Build deliberately.</h2></div><p class="section-intro">My approach is grounded in practical engineering: understand the problem, make systems repeatable, then measure what matters.</p></div>
-<div class="method reveal"><div class="step"><small>01 — DISCOVER</small><h3>Understand</h3><p>Map the problem, constraints and desired outcome before choosing tools.</p></div><div class="step"><small>02 — DESIGN</small><h3>Architect</h3><p>Break complex workflows into clear, secure and maintainable components.</p></div><div class="step"><small>03 — BUILD</small><h3>Automate</h3><p>Use code, containers and pipelines to make delivery repeatable.</p></div><div class="step"><small>04 — IMPROVE</small><h3>Observe</h3><p>Monitor behaviour, learn from feedback and improve reliability over time.</p></div></div>
-</div></section>
-<section class="section" id="skills"><div class="wrap"><div class="section-head reveal"><div><div class="kicker">03 / CAPABILITIES</div><h2>Tools for making<br>things work.</h2></div><p class="section-intro">A growing toolkit across infrastructure, automation, cloud platforms and software development.</p></div>
-<div class="skills-grid">
-<div class="skill-card reveal"><h3>Cloud & Infrastructure</h3><p>AWS · Oracle Cloud Infrastructure · EC2 · S3 · IAM · VPC · Linux · Ubuntu</p></div>
-<div class="skill-card reveal"><h3>DevOps & Delivery</h3><p>Docker · Git · GitHub · CI/CD · AWS CodePipeline · CodeDeploy · Bash</p></div>
-<div class="skill-card reveal"><h3>Monitoring</h3><p>Prometheus · Grafana · CloudWatch · Logs · Metrics · Troubleshooting</p></div>
-<div class="skill-card reveal"><h3>Programming</h3><p>Python · Bash · JavaScript · HTML · CSS · REST APIs</p></div>
-<div class="skill-card reveal"><h3>Networking</h3><p>TCP/IP · DNS · DHCP · HTTP/HTTPS · SSH · Network fundamentals</p></div>
-<div class="skill-card reveal"><h3>AI & Computer Vision</h3><p>YOLOv8 · OpenCV · ByteTrack · Flask · SQLite · Edge AI</p></div>
-</div></div></section>
-<section class="section" id="about"><div class="wrap"><div class="section-head reveal"><div><div class="kicker">04 / EXPERIENCE & EDUCATION</div><h2>The path so far.</h2></div></div>
-<div class="timeline reveal"><time>JAN 2026 — FEB 2026</time><div><h3>DevOps Intern · Technohacks Solutions Pvt. Ltd.</h3><p>Worked on Docker containerization and Git-based development tasks, building foundational experience with version control and container workflows.</p></div></div>
-<div class="timeline reveal"><time>2023 — 2027</time><div><h3>B.E. Electronics & Telecommunication</h3><p>Bharati Vidyapeeth's College of Engineering, Lavale · Savitribai Phule Pune University.</p></div></div>
-<div class="timeline reveal"><time>CERTIFICATIONS</time><div><h3>Cloud, DevOps & Technology</h3><p>Oracle Cloud Infrastructure Foundations Associate · OCI DevOps Professional · JPMorgan Chase Forage Virtual Experience · Deloitte Technology and Cyber Security Virtual Experiences.</p></div></div>
-</div></section>
-<section class="contact" id="contact"><div class="wrap reveal"><div class="kicker">05 / HAVE A PROJECT IN MIND?</div><h2>Let's build<br>something <span>reliable.</span></h2><p>Open to entry-level DevOps, Cloud and SRE opportunities.</p><div class="contact-links"><a class="btn primary" href="mailto:devendramandlik30@gmail.com">EMAIL ME ↗</a><a class="btn" href="https://www.linkedin.com/in/devendra-mandlik-42b60a1b8a/" target="_blank">LINKEDIN ↗</a><a class="btn" href="https://github.com/devendramandlik30-del" target="_blank">GITHUB ↗</a></div></div></section>
+
+<section class="section" id="work">
+ <div class="wrap">
+  <div class="section-head reveal">
+   <div><div class="kicker">01 / Selected work</div><h2>Projects with purpose.</h2></div>
+   <p class="section-intro">A selection of engineering experiments and builds across automation, cloud infrastructure, computer vision and developer tools.</p>
+  </div>
+  <div class="reveal">
+   <a class="project" href="https://github.com/devendramandlik30-del" target="_blank" rel="noopener">
+    <div class="project-num">01</div><div><h3>AI Shorts Factory</h3><p>An automated short-form video production workflow exploring content generation, media processing, scheduling, retries and observability.</p><div class="tags"><span class="tag">Python</span><span class="tag">FFmpeg</span><span class="tag">Docker</span><span class="tag">GitHub Actions</span><span class="tag">Prometheus</span></div></div><div class="project-type">AUTOMATION<br>MEDIA PIPELINE</div><div class="project-arrow">↗</div>
+   </a>
+   <a class="project" href="https://github.com/devendramandlik30-del/multi-language-compiler" target="_blank" rel="noopener">
+    <div class="project-num">02</div><div><h3>CodeSpace — Multi-language Compiler</h3><p>A browser-based coding environment designed to bring multiple programming languages into one accessible developer workspace.</p><div class="tags"><span class="tag">React</span><span class="tag">Vite</span><span class="tag">Monaco Editor</span><span class="tag">Judge0 CE</span></div></div><div class="project-type">DEVELOPER TOOL<br>WEB APPLICATION</div><div class="project-arrow">↗</div>
+   </a>
+   <a class="project" href="https://github.com/devendramandlik30-del" target="_blank" rel="noopener">
+    <div class="project-num">03</div><div><h3>Autonomous Search & Rescue Robot</h3><p>A computer-vision-based rescue prototype with person detection, object tracking, event logging and communication-loss recovery concepts.</p><div class="tags"><span class="tag">YOLOv8</span><span class="tag">OpenCV</span><span class="tag">ByteTrack</span><span class="tag">Flask</span><span class="tag">SQLite</span></div></div><div class="project-type">EDGE AI<br>COMPUTER VISION</div><div class="project-arrow">↗</div>
+   </a>
+   <a class="project" href="https://github.com/devendramandlik30-del" target="_blank" rel="noopener">
+    <div class="project-num">04</div><div><h3>Linux System Monitor</h3><p>A Bash-based utility focused on inspecting system resources and making essential Linux health information easier to read.</p><div class="tags"><span class="tag">Linux</span><span class="tag">Bash</span><span class="tag">Shell scripting</span></div></div><div class="project-type">SYSTEMS<br>MONITORING</div><div class="project-arrow">↗</div>
+   </a>
+  </div>
+ </div>
+</section>
+
+<section class="section" id="approach">
+ <div class="wrap">
+  <div class="section-head reveal">
+   <div><div class="kicker">02 / Engineering approach</div><h2>From problem to system.</h2></div>
+   <p class="section-intro">A practical process for building solutions that are understandable, repeatable and easier to operate.</p>
+  </div>
+  <div class="approach-grid reveal">
+   <article class="approach-card"><div class="num">01 — UNDERSTAND</div><h3>Map the problem.</h3><p>Identify requirements, constraints, dependencies and what success should look like.</p></article>
+   <article class="approach-card"><div class="num">02 — DESIGN</div><h3>Shape the system.</h3><p>Break the solution into clear components, workflows and infrastructure boundaries.</p></article>
+   <article class="approach-card"><div class="num">03 — AUTOMATE</div><h3>Make it repeatable.</h3><p>Use scripts, containers and CI/CD concepts to reduce manual and error-prone work.</p></article>
+   <article class="approach-card"><div class="num">04 — IMPROVE</div><h3>Observe and refine.</h3><p>Use logs, metrics and testing to understand behaviour and improve reliability.</p></article>
+  </div>
+ </div>
+</section>
+
+<section class="section" id="skills">
+ <div class="wrap">
+  <div class="section-head reveal">
+   <div><div class="kicker">03 / Technical toolkit</div><h2>Tools I work with.</h2></div>
+   <p class="section-intro">A growing toolkit across Linux systems, cloud platforms, automation, containers and software development.</p>
+  </div>
+  <div class="skills-grid reveal">
+   <article class="skill-card"><h3>Cloud & Infrastructure</h3><p>AWS · OCI · EC2 · S3 · IAM · VPC · Cloud infrastructure fundamentals</p></article>
+   <article class="skill-card"><h3>DevOps & CI/CD</h3><p>Docker · Git · GitHub · GitHub Actions · CI/CD pipelines · deployment workflows</p></article>
+   <article class="skill-card"><h3>Linux & Scripting</h3><p>Linux · Ubuntu · Bash · Shell scripting · command-line operations</p></article>
+   <article class="skill-card"><h3>Programming</h3><p>Python · JavaScript · HTML · CSS · Flask · scripting and application basics</p></article>
+   <article class="skill-card"><h3>Monitoring</h3><p>Prometheus · Grafana · CloudWatch concepts · logs · metrics · system health</p></article>
+   <article class="skill-card"><h3>Networking</h3><p>TCP/IP · DNS · DHCP · network fundamentals · connectivity troubleshooting</p></article>
+  </div>
+ </div>
+</section>
+
+<section class="section" id="experience">
+ <div class="wrap">
+  <div class="section-head reveal">
+   <div><div class="kicker">04 / Experience & education</div><h2>Learning by building.</h2></div>
+   <p class="section-intro">Developing practical engineering skills through project work, structured learning and internship experience.</p>
+  </div>
+  <div class="timeline reveal">
+   <article class="timeline-item"><div class="timeline-date">JAN 2026 — FEB 2026<br>INTERNSHIP</div><div><h3>DevOps Intern · Technohacks Solutions</h3><p>Worked on Docker containerization and Git-based tasks and projects, gaining exposure to development workflows and DevOps practices.</p></div></article>
+   <article class="timeline-item"><div class="timeline-date">EXPECTED 2027<br>EDUCATION</div><div><h3>B.E. Electronics & Telecommunication</h3><p>Bharati Vidyapeeth's College of Engineering, Lavale · Savitribai Phule Pune University.</p></div></article>
+   <article class="timeline-item"><div class="timeline-date">CERTIFICATIONS<br>PROFESSIONAL LEARNING</div><div><h3>Cloud, DevOps & Technology</h3><p>Oracle Cloud Infrastructure Foundations Associate · Oracle Cloud Infrastructure DevOps Professional · JPMorgan Chase Forage Virtual Experience · Deloitte Technology and Cyber Security Forage experiences.</p></div></article>
+  </div>
+ </div>
+</section>
+
+<section class="contact" id="contact">
+ <div class="wrap reveal">
+  <div class="kicker">05 / Get in touch</div>
+  <h2>Have a system<br>to <span>build?</span></h2>
+  <p class="contact-copy">I'm interested in opportunities where I can learn, contribute and build dependable technology. Let's connect and talk engineering.</p>
+  <div class="contact-links">
+   <a class="btn primary" href="mailto:devendramandlik30@gmail.com">Email me ↗</a>
+   <a class="btn" href="https://www.linkedin.com/in/devendra-mandlik-42b60a1b8a/" target="_blank" rel="noopener">LinkedIn ↗</a>
+   <a class="btn" href="https://github.com/devendramandlik30-del" target="_blank" rel="noopener">GitHub ↗</a>
+  </div>
+ </div>
+</section>
 </main>
-<footer class="wrap footer"><span>© 2026 DEVENDRA MANDLIK</span><span>DESIGNED & ENGINEERED WITH INTENTION</span><a href="#">BACK TO TOP ↑</a></footer>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r152/three.min.js"></script>
+
+<footer class="wrap"><span>© <span id="year"></span> DEVENDRA MANDLIK</span><span>DESIGNED & BUILT WITH CURIOSITY</span><a href="#home">BACK TO TOP ↑</a></footer>
+
 <script>
 (() => {
- const canvas=document.getElementById('scene');
- if(window.THREE){
-  const scene=new THREE.Scene(); scene.fog=new THREE.FogExp2(0x080b12,.035);
-  const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,100);camera.position.z=17;
-  const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
-  const group=new THREE.Group();scene.add(group);
-  const geo=new THREE.IcosahedronGeometry(.7,1);
-  for(let i=0;i<32;i++){const mat=new THREE.MeshStandardMaterial({color:i%3===0?0x69e4ff:i%3===1?0x8c83ff:0x60758f,metalness:.75,roughness:.24,wireframe:i%4===0,transparent:true,opacity:.65});const m=new THREE.Mesh(geo,mat);m.position.set((Math.random()-.5)*28,(Math.random()-.5)*18,(Math.random()-.5)*14-3);m.scale.setScalar(.25+Math.random()*.65);m.userData={speed:.001+Math.random()*.004,phase:Math.random()*6};group.add(m);}
-  scene.add(new THREE.AmbientLight(0x9dbdff,1.1));const light=new THREE.PointLight(0x69e4ff,28,40);light.position.set(4,5,8);scene.add(light);const light2=new THREE.PointLight(0x806cff,18,35);light2.position.set(-7,-4,3);scene.add(light2);
-  let mx=0,my=0,tx=0,ty=0;addEventListener('pointermove',e=>{tx=(e.clientX/innerWidth-.5)*.7;ty=(e.clientY/innerHeight-.5)*.5;});
-  function animate(t){requestAnimationFrame(animate);mx+=(tx-mx)*.035;my+=(ty-my)*.035;group.rotation.y=mx+Math.sin(t*.00015)*.08;group.rotation.x=my;group.children.forEach((m,i)=>{m.rotation.x+=m.userData.speed;m.rotation.y+=m.userData.speed*1.3;m.position.y+=Math.sin(t*.0005+m.userData.phase)*.0018;});renderer.render(scene,camera);}animate(0);
-  addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
- }
- const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}}),{threshold:.12});document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
- const glow=document.getElementById('glow');addEventListener('pointermove',e=>{glow.style.left=e.clientX+'px';glow.style.top=e.clientY+'px'});
- const visual=document.getElementById('visual');visual.addEventListener('pointermove',e=>{const r=visual.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;visual.style.transform=`perspective(1000px) rotateY(${x*8}deg) rotateX(${-y*8}deg)`});visual.addEventListener('pointerleave',()=>visual.style.transform='');
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+  let w, h, dpr, points = [], mouse = {x:-1000,y:-1000};
+  function resize(){
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = innerWidth; h = innerHeight;
+    canvas.width = w*dpr; canvas.height = h*dpr;
+    canvas.style.width = w+'px'; canvas.style.height = h+'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    points = Array.from({length:Math.min(90,Math.floor(w/14))},()=>({
+      x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.5+.3,
+      speed:Math.random()*.22+.05,phase:Math.random()*6.28
+    }));
+  }
+  function draw(t){
+    ctx.clearRect(0,0,w,h);
+    const grad=ctx.createRadialGradient(w*.72,h*.3,0,w*.72,h*.3,Math.max(w,h)*.65);
+    grad.addColorStop(0,'rgba(38,85,160,.13)');grad.addColorStop(1,'rgba(8,11,18,0)');
+    ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
+    points.forEach(p=>{
+      p.y-=p.speed;
+      if(p.y<0){p.y=h;p.x=Math.random()*w}
+      const pulse=.45+.35*Math.sin(t*.001+p.phase);
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(105,228,255,${pulse})`;ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  resize();requestAnimationFrame(draw);
+  addEventListener('resize',resize);
+  addEventListener('pointermove',e=>{
+    const glow=document.getElementById('cursorGlow');
+    glow.style.left=e.clientX+'px';glow.style.top=e.clientY+'px';
+  });
+  const observer=new IntersectionObserver(entries=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target)}
+    });
+  },{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+  document.getElementById('year').textContent=new Date().getFullYear();
 })();
 </script>
 </body>
 </html>'''
-path = Path("/mnt/data/devendra-premium-3d-portfolio.html")
-path.write_text(html, encoding="utf-8")
-print(f"Created: {path} ({path.stat().st_size:,} bytes)")
+
+page = page.replace("PHOTO_DATA", photo_b64)
+out = "/mnt/data/devendra-premium-portfolio.html"
+Path(out).write_text(page, encoding="utf-8")
+print(f"Created {out} ({os.path.getsize(out):,} bytes). Your portrait is embedded in the HTML.")
