@@ -1,535 +1,102 @@
-<!DOCTYPE html>
+from pathlib import Path
+
+html = r'''<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Neon City</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b12">
+<title>Devendra Mandlik — Cloud & DevOps Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root { color-scheme: dark; }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #070b15; color: #54e5ff; font: 12px monospace; }
-  .center { position: fixed; inset: 0; }
-  #cityCanvas { display: block; width: 100%; height: 100%; touch-action: none; }
-  .hud { position: fixed; left: 16px; right: 16px; bottom: 16px; display: flex; gap: 8px; flex-wrap: wrap; }
-  .hud button { background: rgba(7, 11, 21, .85); color: #54e5ff; border: 1px solid #1b79a9; border-radius: 3px;
-                font: clamp(11px, 1.4vw, 12px) monospace; padding: 8px 10px; cursor: pointer; }
-  .hud button:hover, .hud button:focus-visible { background: #10243b; outline: none; }
-  .stats { position: fixed; top: 16px; right: 16px; background: rgba(7, 11, 21, .85); border: 1px solid #1b79a9;
-           border-radius: 3px; padding: 8px 10px; font-size: clamp(11px, 1.4vw, 12px); }
+:root{--bg:#080b12;--panel:#101621;--text:#f3f5f7;--muted:#9aa7b7;--line:rgba(255,255,255,.12);--cyan:#69e4ff;--violet:#9b8cff;--lime:#c8ff72}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:Manrope, sans-serif;overflow-x:hidden}a{color:inherit;text-decoration:none}button{font:inherit}
+#scene{position:fixed;inset:0;z-index:-2;opacity:.92}.noise{position:fixed;inset:0;pointer-events:none;z-index:5;opacity:.055;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E")}
+.wrap{width:min(1180px,calc(100% - 48px));margin:auto}.topbar{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:relative;z-index:10}.brand{font:700 17px 'Space Grotesk';letter-spacing:-.06em}.brand span{color:var(--cyan)}.nav{display:flex;gap:30px;font-size:12px;color:#bdc6d1}.nav a:hover{color:var(--cyan)}.availability{font:11px 'DM Mono';color:var(--lime);display:flex;align-items:center;gap:9px}.dot{width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 14px var(--lime)}
+.hero{min-height:760px;display:grid;grid-template-columns:1.12fr .88fr;align-items:center;gap:30px;padding:85px 0 100px;position:relative}.eyebrow{font:11px 'DM Mono';letter-spacing:.17em;text-transform:uppercase;color:var(--cyan);display:flex;gap:12px;align-items:center}.eyebrow:before{content:"";width:30px;height:1px;background:var(--cyan)}h1{font:600 clamp(58px,8vw,112px)/.94 'Space Grotesk';letter-spacing:-.085em;margin:28px 0 25px;max-width:750px}h1 em{font-style:normal;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.72)}.hero-copy{max-width:520px;color:var(--muted);font-size:15px;line-height:1.9}.hero-actions{display:flex;gap:14px;align-items:center;margin-top:35px}.btn{border:1px solid var(--line);padding:14px 20px;border-radius:4px;font-size:12px;font-weight:700;transition:.25s}.btn.primary{background:var(--cyan);color:#061018;border-color:var(--cyan)}.btn:hover{transform:translateY(-4px);box-shadow:0 12px 35px #69e4ff20}.hero-meta{display:flex;gap:35px;margin-top:70px}.meta strong{display:block;font:600 24px 'Space Grotesk'}.meta small{color:var(--muted);font:10px 'DM Mono';text-transform:uppercase;letter-spacing:.1em}
+.visual{height:550px;position:relative;perspective:1000px;display:grid;place-items:center}.orb{position:absolute;width:330px;height:330px;border-radius:50%;background:radial-gradient(circle at 32% 25%,#c3f7ff 0,#69e4ff 8%,#3c6fc9 34%,#171b4b 67%,#090c19 76%);box-shadow:inset -25px -35px 70px #02040c, inset 12px 12px 35px #ffffff60,0 0 100px #4e8eff42;animation:float 7s ease-in-out infinite;transform-style:preserve-3d}.orb:after{content:"";position:absolute;inset:-32px;border:1px solid #75dfff70;border-radius:50%;transform:rotateX(72deg) rotateZ(-25deg);box-shadow:0 0 25px #69e4ff20}.ring{position:absolute;width:450px;height:180px;border:1px solid #a0a8ff80;border-radius:50%;transform:rotate(-28deg) rotateX(65deg);animation:orbit 14s linear infinite}.ring.r2{width:510px;height:220px;transform:rotate(45deg) rotateX(68deg);border-color:#69e4ff50;animation-direction:reverse}.satellite{position:absolute;width:75px;height:75px;border:1px solid #ffffff55;background:linear-gradient(135deg,#ffffff20,#ffffff03);backdrop-filter:blur(10px);border-radius:18px;display:grid;place-items:center;color:var(--cyan);font:22px 'DM Mono';box-shadow:0 15px 45px #0008;animation:float 5s ease-in-out infinite}.satellite.s1{top:70px;right:8%;animation-delay:-1s}.satellite.s2{bottom:85px;left:3%;animation-delay:-3s;color:var(--lime)}.satellite.s3{top:45%;right:0;animation-delay:-2s;color:var(--violet)}.visual-label{position:absolute;bottom:25px;right:5px;font:10px 'DM Mono';color:#7f8a9b;letter-spacing:.12em}
+@keyframes float{0%,100%{translate:0 0;rotate:0deg}50%{translate:0 -18px;rotate:4deg}}@keyframes orbit{to{transform:rotate(332deg) rotateX(65deg)}}
+.section{padding:115px 0;border-top:1px solid var(--line)}.section-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:55px}.kicker{font:10px 'DM Mono';color:var(--cyan);letter-spacing:.16em;text-transform:uppercase}.section h2{font:500 clamp(38px,5vw,64px)/1.05 'Space Grotesk';letter-spacing:-.065em;margin:14px 0 0}.section-intro{max-width:310px;color:var(--muted);font-size:12px;line-height:1.8}
+.project{display:grid;grid-template-columns:70px 1fr 190px 25px;gap:20px;align-items:center;padding:28px 0;border-top:1px solid var(--line);transition:.3s}.project:last-child{border-bottom:1px solid var(--line)}.project:hover{padding-left:12px;background:linear-gradient(90deg,#69e4ff0a,transparent)}.num{font:12px 'DM Mono';color:var(--cyan)}.project h3{font:600 22px 'Space Grotesk';margin:0 0 7px}.project p{font-size:12px;color:var(--muted);margin:0;line-height:1.7}.tags{display:flex;flex-wrap:wrap;gap:6px}.tag{border:1px solid var(--line);padding:6px 8px;border-radius:3px;font:9px 'DM Mono';color:#aeb9c7}.arrow{color:var(--cyan);font-size:22px;transition:.25s}.project:hover .arrow{transform:translate(4px,-4px)}
+.method{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line)}.step{padding:28px 22px;min-height:210px;border-right:1px solid var(--line);position:relative;overflow:hidden}.step:last-child{border:0}.step:after{content:"";position:absolute;width:120px;height:120px;border:1px solid #69e4ff30;border-radius:50%;right:-65px;bottom:-65px;transition:.5s}.step:hover:after{transform:scale(1.8);border-color:#69e4ff90}.step small{font:10px 'DM Mono';color:var(--cyan)}.step h3{font:600 19px 'Space Grotesk';margin:36px 0 10px}.step p{font-size:11px;line-height:1.8;color:var(--muted);margin:0}
+.skills-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.skill-card{background:linear-gradient(135deg,#ffffff0a,#ffffff02);border:1px solid var(--line);padding:22px;border-radius:5px;transition:.3s}.skill-card:hover{border-color:#69e4ff70;transform:translateY(-5px)}.skill-card h3{font:600 16px 'Space Grotesk';margin:0 0 14px}.skill-card p{font-size:11px;line-height:2;color:var(--muted);margin:0}
+.timeline{display:grid;grid-template-columns:180px 1fr;gap:25px;padding:30px 0;border-top:1px solid var(--line)}.timeline:last-child{border-bottom:1px solid var(--line)}.timeline time{font:10px 'DM Mono';color:var(--cyan)}.timeline h3{font:600 19px 'Space Grotesk';margin:0 0 6px}.timeline p{font-size:12px;color:var(--muted);line-height:1.8;margin:0}
+.contact{padding:100px 0 80px;text-align:center}.contact h2{font:600 clamp(48px,8vw,100px)/.98 'Space Grotesk';letter-spacing:-.08em;margin:22px auto;max-width:850px}.contact h2 span{color:var(--cyan)}.contact p{color:var(--muted);font-size:13px}.contact-links{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:35px}.footer{border-top:1px solid var(--line);padding:25px 0;display:flex;justify-content:space-between;color:#7f8a9b;font:10px 'DM Mono'}
+.reveal{opacity:0;transform:translateY(25px);transition:opacity .8s ease,transform .8s ease}.reveal.visible{opacity:1;transform:translateY(0)}.cursor-glow{position:fixed;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,#69e4ff0d,transparent 70%);pointer-events:none;z-index:-1;transform:translate(-50%,-50%)}
+@media(max-width:800px){.nav{display:none}.hero{grid-template-columns:1fr;padding:75px 0 50px;min-height:auto}.visual{height:420px;grid-row:1}.orb{width:240px;height:240px}.ring{width:340px}.ring.r2{width:390px}.hero-copy{font-size:13px}.hero-meta{margin-top:45px}.section{padding:80px 0}.section-head{display:block}.section-intro{margin-top:18px}.project{grid-template-columns:35px 1fr 20px}.project .tags{grid-column:2}.project .arrow{grid-column:3;grid-row:1}.method{grid-template-columns:1fr 1fr}.step:nth-child(2){border-right:0}.step:nth-child(-n+2){border-bottom:1px solid var(--line)}.skills-grid{grid-template-columns:1fr 1fr}.timeline{grid-template-columns:1fr;gap:12px}.footer{gap:12px;flex-wrap:wrap}}
+@media(max-width:480px){.wrap{width:calc(100% - 34px)}.topbar{height:68px}.availability{font-size:9px}.hero{padding-top:45px}h1{font-size:60px}.visual{height:340px}.orb{width:190px;height:190px}.ring{width:280px;height:120px}.ring.r2{width:320px}.satellite{width:55px;height:55px;font-size:16px}.hero-meta{gap:20px}.meta strong{font-size:20px}.method,.skills-grid{grid-template-columns:1fr}.step{border-right:0!important;border-bottom:1px solid var(--line)}.step:last-child{border-bottom:0}.project h3{font-size:17px}.contact{padding:75px 0}.contact h2{font-size:52px}}
 </style>
 </head>
 <body>
-<div class="center"><canvas id="cityCanvas"></canvas></div>
-<div class="stats">OBJECTS: <span id="objects">0</span></div>
-<div class="hud">
-  <button id="rotateBtn" type="button">◉ AUTO ROTATE: ON</button>
-  <button id="zoomBtn" type="button">◉ ZOOM</button>
-  <button id="pauseBtn" type="button">Ⅱ PAUSE SIMULATION</button>
-  <button id="resetBtn" type="button">◉ RESET VIEW</button>
-</div>
-
+<canvas id="scene"></canvas><div class="noise"></div><div class="cursor-glow" id="glow"></div>
+<header class="wrap topbar">
+  <a class="brand" href="#">DM<span>•</span></a>
+  <nav class="nav"><a href="#work">WORK</a><a href="#approach">APPROACH</a><a href="#skills">CAPABILITIES</a><a href="#about">ABOUT</a><a href="#contact">CONTACT</a></nav>
+  <div class="availability"><i class="dot"></i> OPEN TO OPPORTUNITIES</div>
+</header>
+<main>
+<section class="wrap hero">
+ <div class="hero-content">
+  <div class="eyebrow">DEVOPS · CLOUD · AUTOMATION</div>
+  <h1>Building<br>the <em>invisible</em><br>infrastructure.</h1>
+  <p class="hero-copy">I'm Devendra Mandlik — an aspiring Cloud & DevOps Engineer focused on building reliable systems, automating workflows, and turning complex infrastructure into simple experiences.</p>
+  <div class="hero-actions"><a class="btn primary" href="#work">EXPLORE MY WORK ↗</a><a class="btn" href="mailto:devendramandlik30@gmail.com">LET'S CONNECT</a></div>
+  <div class="hero-meta"><div class="meta"><strong>04<span style="color:var(--cyan)">+</span></strong><small>Selected projects</small></div><div class="meta"><strong>06<span style="color:var(--cyan)">+</span></strong><small>Core technologies</small></div><div class="meta"><strong>2027</strong><small>Graduation</small></div></div>
+ </div>
+ <div class="visual" id="visual"><div class="orb"></div><div class="ring"></div><div class="ring r2"></div><div class="satellite s1">⌘</div><div class="satellite s2">$_</div><div class="satellite s3">◇</div><div class="visual-label">FIG 01 — SYSTEMS IN MOTION</div></div>
+</section>
+<section class="section" id="work"><div class="wrap">
+ <div class="section-head reveal"><div><div class="kicker">01 / SELECTED WORK</div><h2>Systems I've<br>been building.</h2></div><p class="section-intro">A selection of experiments and engineering projects exploring automation, cloud infrastructure, computer vision and developer tooling.</p></div>
+ <a class="project reveal" href="https://github.com/devendramandlik30-del" target="_blank"><div class="num">01</div><div><h3>AI Shorts Factory</h3><p>Automated short-form video pipeline with content generation, voice, rendering and scheduled publishing workflows.</p></div><div class="tags"><span class="tag">PYTHON</span><span class="tag">DOCKER</span><span class="tag">CI/CD</span></div><div class="arrow">↗</div></a>
+ <a class="project reveal" href="https://github.com/devendramandlik30-del/multi-language-compiler" target="_blank"><div class="num">02</div><div><h3>CodeSpace — Online Compiler</h3><p>Browser-based multi-language coding environment with Monaco Editor and remote code execution integration.</p></div><div class="tags"><span class="tag">REACT</span><span class="tag">VITE</span><span class="tag">JUDGE0</span></div><div class="arrow">↗</div></a>
+ <a class="project reveal" href="https://github.com/devendramandlik30-del" target="_blank"><div class="num">03</div><div><h3>Autonomous Search & Rescue Robot</h3><p>Edge-AI detection and tracking system with event alerts, route logging and communication-loss recovery.</p></div><div class="tags"><span class="tag">YOLOV8</span><span class="tag">OPENCV</span><span class="tag">FLASK</span></div><div class="arrow">↗</div></a>
+ <a class="project reveal" href="https://github.com/devendramandlik30-del" target="_blank"><div class="num">04</div><div><h3>Linux System Monitor</h3><p>Lightweight Bash utility to inspect system resources and monitor essential Linux performance metrics.</p></div><div class="tags"><span class="tag">LINUX</span><span class="tag">BASH</span></div><div class="arrow">↗</div></a>
+</div></section>
+<section class="section" id="approach"><div class="wrap"><div class="section-head reveal"><div><div class="kicker">02 / HOW I WORK</div><h2>Think clearly.<br>Build deliberately.</h2></div><p class="section-intro">My approach is grounded in practical engineering: understand the problem, make systems repeatable, then measure what matters.</p></div>
+<div class="method reveal"><div class="step"><small>01 — DISCOVER</small><h3>Understand</h3><p>Map the problem, constraints and desired outcome before choosing tools.</p></div><div class="step"><small>02 — DESIGN</small><h3>Architect</h3><p>Break complex workflows into clear, secure and maintainable components.</p></div><div class="step"><small>03 — BUILD</small><h3>Automate</h3><p>Use code, containers and pipelines to make delivery repeatable.</p></div><div class="step"><small>04 — IMPROVE</small><h3>Observe</h3><p>Monitor behaviour, learn from feedback and improve reliability over time.</p></div></div>
+</div></section>
+<section class="section" id="skills"><div class="wrap"><div class="section-head reveal"><div><div class="kicker">03 / CAPABILITIES</div><h2>Tools for making<br>things work.</h2></div><p class="section-intro">A growing toolkit across infrastructure, automation, cloud platforms and software development.</p></div>
+<div class="skills-grid">
+<div class="skill-card reveal"><h3>Cloud & Infrastructure</h3><p>AWS · Oracle Cloud Infrastructure · EC2 · S3 · IAM · VPC · Linux · Ubuntu</p></div>
+<div class="skill-card reveal"><h3>DevOps & Delivery</h3><p>Docker · Git · GitHub · CI/CD · AWS CodePipeline · CodeDeploy · Bash</p></div>
+<div class="skill-card reveal"><h3>Monitoring</h3><p>Prometheus · Grafana · CloudWatch · Logs · Metrics · Troubleshooting</p></div>
+<div class="skill-card reveal"><h3>Programming</h3><p>Python · Bash · JavaScript · HTML · CSS · REST APIs</p></div>
+<div class="skill-card reveal"><h3>Networking</h3><p>TCP/IP · DNS · DHCP · HTTP/HTTPS · SSH · Network fundamentals</p></div>
+<div class="skill-card reveal"><h3>AI & Computer Vision</h3><p>YOLOv8 · OpenCV · ByteTrack · Flask · SQLite · Edge AI</p></div>
+</div></div></section>
+<section class="section" id="about"><div class="wrap"><div class="section-head reveal"><div><div class="kicker">04 / EXPERIENCE & EDUCATION</div><h2>The path so far.</h2></div></div>
+<div class="timeline reveal"><time>JAN 2026 — FEB 2026</time><div><h3>DevOps Intern · Technohacks Solutions Pvt. Ltd.</h3><p>Worked on Docker containerization and Git-based development tasks, building foundational experience with version control and container workflows.</p></div></div>
+<div class="timeline reveal"><time>2023 — 2027</time><div><h3>B.E. Electronics & Telecommunication</h3><p>Bharati Vidyapeeth's College of Engineering, Lavale · Savitribai Phule Pune University.</p></div></div>
+<div class="timeline reveal"><time>CERTIFICATIONS</time><div><h3>Cloud, DevOps & Technology</h3><p>Oracle Cloud Infrastructure Foundations Associate · OCI DevOps Professional · JPMorgan Chase Forage Virtual Experience · Deloitte Technology and Cyber Security Virtual Experiences.</p></div></div>
+</div></section>
+<section class="contact" id="contact"><div class="wrap reveal"><div class="kicker">05 / HAVE A PROJECT IN MIND?</div><h2>Let's build<br>something <span>reliable.</span></h2><p>Open to entry-level DevOps, Cloud and SRE opportunities.</p><div class="contact-links"><a class="btn primary" href="mailto:devendramandlik30@gmail.com">EMAIL ME ↗</a><a class="btn" href="https://www.linkedin.com/in/devendra-mandlik-42b60a1b8a/" target="_blank">LINKEDIN ↗</a><a class="btn" href="https://github.com/devendramandlik30-del" target="_blank">GITHUB ↗</a></div></div></section>
+</main>
+<footer class="wrap footer"><span>© 2026 DEVENDRA MANDLIK</span><span>DESIGNED & ENGINEERED WITH INTENTION</span><a href="#">BACK TO TOP ↑</a></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r152/three.min.js"></script>
 <script>
-async function loadThreeJS() {
-  // FIX 1: the first URL answered 404 (cdnjs names the version "0.152.2", not "r152"), so every
-  // visitor first waited for a failed request before the fallback loaded.
-  const urls = [
-    "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.152.2/three.min.js",
-    "https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"
-  ];
-
-  for (const url of urls) {
-    try {
-      await new Promise((resolve, reject) => {
-        const script = document.createElement("script");
-        script.src = url;
-        script.onload = resolve;
-        script.onerror = reject;
-        document.head.appendChild(script);
-      });
-      if (window.THREE) return true;
-    } catch (e) {}
-  }
-  return false;
-}
-
-async function startCity() {
-  const loaded = await loadThreeJS();
-
-  const showFatal = text => {
-    const host = document.querySelector(".center");
-    if (host) {
-      host.insertAdjacentHTML(
-        "beforeend",
-        `<div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#54e5ff;text-align:center;font:12px monospace">${text}</div>`
-      );
-    }
-  };
-
-  if (!loaded) {
-    showFatal("3D ENGINE COULD NOT LOAD<br>CHECK YOUR INTERNET CONNECTION");
-    return;
-  }
-
-  const THREE = window.THREE;
-  const canvas = document.getElementById("cityCanvas");
-
-  // FIX 2: a missing page element used to crash the script with a bare TypeError.
-  if (!canvas) {
-    console.error("startCity: element #cityCanvas not found");
-    return;
-  }
-
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x070b15);
-  // FIX 3: the fog began at 65 units while the camera orbits about 80 units from the city centre,
-  // so even the middle of the city was hazed over. It now starts behind the default camera.
-  scene.fog = new THREE.Fog(0x070b15, 95, 190);
-
-  const camera = new THREE.PerspectiveCamera(
-    48, innerWidth / innerHeight, 0.1, 300
-  );
-
-  camera.position.set(48, 48, 58);
-  camera.lookAt(0, 4, 0);
-
-  let renderer;
-  try {
-    renderer = new THREE.WebGLRenderer({
-      canvas,
-      antialias: true,
-      alpha: false
-    });
-  } catch (e) {
-    // FIX 2: no WebGL (blocked, driver blacklisted, remote desktop) → message instead of an exception.
-    console.error(e);
-    showFatal("3D ENGINE COULD NOT START<br>WEBGL IS NOT AVAILABLE IN THIS BROWSER");
-    return;
-  }
-
-  renderer.setSize(innerWidth, innerHeight);
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  // FIX 4: r152 still defaults to useLegacyLights = true. Legacy mode multiplies every light
-  // intensity by PI and drops the inverse-square falloff of point lights, so the "110" and "90"
-  // candela lights below flooded the scene (18.8% of the screen was over-exposed in a test render).
-  // The intensities in this script are physical units, so switch legacy lights off.
-  renderer.useLegacyLights = false;
-
-  scene.add(new THREE.AmbientLight(0x8ba9d5, 1.6));
-
-  const sun = new THREE.DirectionalLight(0x9acaff, 3);
-  sun.position.set(-25, 50, 20);
-  sun.castShadow = true;
-  // FIX 5: a DirectionalLight shadow camera defaults to a 10x10 box around its target. The city is
-  // ~100 units wide, so not a single building was inside it and no shadow was ever visible.
-  sun.shadow.camera.left = -70;
-  sun.shadow.camera.right = 70;
-  sun.shadow.camera.top = 70;
-  sun.shadow.camera.bottom = -70;
-  sun.shadow.camera.near = 5;
-  sun.shadow.camera.far = 200;
-  sun.shadow.mapSize.set(2048, 2048);
-  sun.shadow.bias = -0.0004;
-  sun.shadow.camera.updateProjectionMatrix();
-  scene.add(sun);
-
-  const blueLight = new THREE.PointLight(0x168aff, 110, 90);
-  blueLight.position.set(0, 20, 0);
-  scene.add(blueLight);
-
-  const purpleLight = new THREE.PointLight(0x8c4cff, 90, 80);
-  purpleLight.position.set(-25, 12, -20);
-  scene.add(purpleLight);
-
-  const city = new THREE.Group();
-  scene.add(city);
-
-  // Ground
-  const ground = new THREE.Mesh(
-    new THREE.PlaneGeometry(120, 120),
-    new THREE.MeshStandardMaterial({
-      color: 0x0b1425,
-      roughness: 0.8
-    })
-  );
-  ground.rotation.x = -Math.PI / 2;
-  ground.position.y = -0.2;
-  ground.receiveShadow = true;
-  city.add(ground);
-
-  // Ground grid
-  const grid = new THREE.GridHelper(120, 60, 0x1b79a9, 0x10243b);
-  grid.position.y = -0.1;
-  city.add(grid);
-
-  // Main roads
-  const roads = [
-    { x: 0, z: 0, width: 10, depth: 110 },
-    { x: 0, z: 0, width: 110, depth: 10 },
-    { x: -25, z: 0, width: 5, depth: 110 },
-    { x: 25, z: 0, width: 5, depth: 110 },
-    { x: 0, z: -25, width: 110, depth: 5 },
-    { x: 0, z: 25, width: 110, depth: 5 }
-  ];
-
-  // FIX 6 helper: is the point (x, z) inside a road (plus a margin)? `except` leaves one road out.
-  function isOnRoad(x, z, margin, except) {
-    return roads.some(road =>
-      road !== except &&
-      Math.abs(x - road.x) < road.width / 2 + margin &&
-      Math.abs(z - road.z) < road.depth / 2 + margin
-    );
-  }
-
-  const roadMaterial = new THREE.MeshStandardMaterial({
-    color: 0x17243a,
-    roughness: 0.8
-  });
-  const markingMaterial = new THREE.MeshBasicMaterial({ color: 0x52dfff });
-
-  function createRoad(road) {
-    const surface = new THREE.Mesh(
-      new THREE.BoxGeometry(road.width, 0.15, road.depth),
-      roadMaterial
-    );
-    surface.position.set(road.x, 0, road.z);
-    city.add(surface);
-
-    const markings = new THREE.Group();
-    const alongZ = road.depth > road.width;
-    const length = Math.max(road.width, road.depth);
-
-    for (let i = -length / 2; i < length / 2; i += 5) {
-      // FIX 6: the dash has to run along the road's long axis. The old loop always built a
-      // dash pointing along z and iterated over "depth", so the east-west roads got a single
-      // dash at their edge instead of a centre line.
-      const px = alongZ ? road.x : road.x + i;
-      const pz = alongZ ? road.z + i : road.z;
-
-      // FIX 6: do not paint the centre line across an intersection.
-      if (isOnRoad(px, pz, 1.2, road)) continue;
-
-      const line = new THREE.Mesh(
-        new THREE.BoxGeometry(alongZ ? 0.12 : 2, 0.025, alongZ ? 2 : 0.12),
-        markingMaterial
-      );
-      line.position.set(px, 0.1, pz);
-      markings.add(line);
-    }
-
-    city.add(markings);
-  }
-
-  roads.forEach(createRoad);
-
-  // Buildings and windows
-  const buildings = [];
-  const cars = [];
-
-  const colors = [
-    0x16385d,
-    0x1b3154,
-    0x25345b,
-    0x123f57,
-    0x26305a
-  ];
-
-  // FIX 7: one material per colour instead of a new material for every building.
-  const buildingMaterials = colors.map(color =>
-    new THREE.MeshStandardMaterial({
-      color,
-      metalness: 0.55,
-      roughness: 0.3,
-      emissive: 0x071b38,
-      emissiveIntensity: 0.5
-    })
-  );
-
-  // FIX 7: windows are collected as instances of one mesh (a single draw call). The old code built
-  // one Mesh + BoxGeometry + Material per window (about 1500 draw calls per frame) and oriented
-  // the 0.06-thin box along z while placing it on the +-x faces, so each window stuck out of the
-  // wall like a peg instead of lying flat on it.
-  const windowMatrices = [];
-  const windowColors = [];
-  const windowColor = new THREE.Color();
-  const faceX = new THREE.Matrix4();
-  const faceZ = new THREE.Matrix4().makeRotationY(Math.PI / 2);
-
-  function addWindow(rotation, x, y, z) {
-    windowMatrices.push(rotation.clone().setPosition(x, y, z));
-    windowColor.setHex(Math.random() > 0.5 ? 0x4ce6ff : 0x9b7cff);
-    windowColors.push(windowColor.clone());
-  }
-
-  // FIX 8: a small glowing beacon replaces the PointLight that every tall building used to add
-  // (about 50 lights per scene; every lit pixel evaluated all of them).
-  const beaconGeometry = new THREE.SphereGeometry(0.35, 8, 8);
-  const beaconMaterial = new THREE.MeshBasicMaterial({ color: 0x48cfff });
-
-  // FIX 9: streets run at x/z = 0 (10 wide) and +-25 (5 wide). The old 7-unit grid ignored the
-  // side streets, so nearly half of the buildings stood on a road. Buildings are now placed
-  // inside the blocks of land between the streets.
-  const blocks = [[-50, -27.5], [-22.5, -5], [5, 22.5], [27.5, 50]];
-
-  for (const [x0, x1] of blocks) {
-    for (const [z0, z1] of blocks) {
-      const cols = Math.max(1, Math.floor((x1 - x0) / 7));
-      const rows = Math.max(1, Math.floor((z1 - z0) / 7));
-
-      for (let i = 0; i < cols; i++) {
-        for (let j = 0; j < rows; j++) {
-          if (Math.random() < 0.15) continue;
-
-          const width = 3 + Math.random() * 2;
-          const height = 5 + Math.random() * 22;
-          const depth = 3 + Math.random() * 2;
-
-          const x = x0 + (i + 0.5) * (x1 - x0) / cols;
-          const z = z0 + (j + 0.5) * (z1 - z0) / rows;
-
-          // Leave roads open
-          if (isOnRoad(x, z, Math.max(width, depth) / 2 + 0.5)) continue;
-
-          const building = new THREE.Mesh(
-            new THREE.BoxGeometry(width, height, depth),
-            buildingMaterials[Math.floor(Math.random() * buildingMaterials.length)]
-          );
-
-          building.position.set(x, height / 2, z);
-          building.castShadow = true;
-          building.receiveShadow = true;
-          city.add(building);
-          buildings.push(building);
-
-          // Glowing windows on all four faces, one row per floor
-          const colsX = Math.max(1, Math.floor((width - 0.6) / 1));
-          const colsZ = Math.max(1, Math.floor((depth - 0.6) / 1));
-
-          for (let y = 1.6; y < height - 0.6; y += 1.7) {
-            for (let c = 0; c < colsZ; c++) {
-              const wz = z - depth / 2 + (c + 0.5) * depth / colsZ;
-              for (const side of [-1, 1]) {
-                if (Math.random() < 0.65) {
-                  addWindow(faceX, x + side * (width / 2 + 0.03), y, wz);
-                }
-              }
-            }
-            for (let c = 0; c < colsX; c++) {
-              const wx = x - width / 2 + (c + 0.5) * width / colsX;
-              for (const side of [-1, 1]) {
-                if (Math.random() < 0.65) {
-                  addWindow(faceZ, wx, y, z + side * (depth / 2 + 0.03));
-                }
-              }
-            }
-          }
-
-          // Rooftop lights
-          if (height > 16) {
-            const beacon = new THREE.Mesh(beaconGeometry, beaconMaterial);
-            beacon.position.set(x, height + 0.3, z);
-            city.add(beacon);
-          }
-        }
-      }
-    }
-  }
-
-  const windows = new THREE.InstancedMesh(
-    new THREE.BoxGeometry(0.06, 0.55, 0.45),
-    new THREE.MeshBasicMaterial({ color: 0xffffff }),
-    windowMatrices.length
-  );
-  windowMatrices.forEach((matrix, i) => {
-    windows.setMatrixAt(i, matrix);
-    windows.setColorAt(i, windowColors[i]);
-  });
-  city.add(windows);
-
-  // Animated vehicles
-  const carColors = [0x52e5ff, 0x987cff, 0x68f2b5, 0xffb96b];
-  const bodyGeometry = new THREE.BoxGeometry(0.9, 0.5, 1.8);
-  const roofGeometry = new THREE.BoxGeometry(0.65, 0.3, 0.8);
-  const roofMaterial = new THREE.MeshStandardMaterial({ color: 0x172c48 });
-  const bodyMaterials = carColors.map(color =>
-    new THREE.MeshStandardMaterial({
-      color,
-      emissive: color,
-      emissiveIntensity: 0.4,
-      metalness: 0.7
-    })
-  );
-
-  for (let i = 0; i < 28; i++) {
-    const car = new THREE.Group();
-
-    const body = new THREE.Mesh(bodyGeometry, bodyMaterials[i % carColors.length]);
-    body.position.y = 0.45;
-    car.add(body);
-
-    const roof = new THREE.Mesh(roofGeometry, roofMaterial);
-    roof.position.y = 0.82;
-    car.add(roof);
-
-    // FIX 10: speeds are world units per second (they were per frame, so the cars and the orbit
-    // ran 2.4x faster on a 144 Hz monitor than on a 60 Hz one).
-    const lane = i % 2 ? 1.8 : -1.8;
-
-    car.userData = {
-      offset: Math.random() * 110,
-      speed: (0.15 + Math.random() * 0.12) * 60,
-      lane,
-      // FIX 11: the two lanes drove in the same direction; the -x lane now drives towards -z.
-      dir: lane > 0 ? 1 : -1
-    };
-    car.rotation.y = lane > 0 ? 0 : Math.PI;
-
-    city.add(car);
-    cars.push(car);
-  }
-
-  // Trees
-  const trunkGeometry = new THREE.CylinderGeometry(0.12, 0.2, 1.4, 8);
-  const trunkMaterial = new THREE.MeshStandardMaterial({ color: 0x79533b });
-  const leafGeometry = new THREE.SphereGeometry(0.85, 10, 10);
-  const leafMaterial = new THREE.MeshStandardMaterial({
-    color: 0x167d69,
-    emissive: 0x062e27
-  });
-
-  for (let i = 0; i < 35; i++) {
-    const tree = new THREE.Group();
-
-    const trunk = new THREE.Mesh(trunkGeometry, trunkMaterial);
-    trunk.position.y = 0.7;
-    tree.add(trunk);
-
-    const leaves = new THREE.Mesh(leafGeometry, leafMaterial);
-    leaves.position.y = 1.8;
-    tree.add(leaves);
-
-    // FIX 12: trees were dropped at random points, so about half of them stood in a road or
-    // inside a building. Retry until the spot is free; a tree that finds no spot is skipped.
-    let placed = false;
-
-    for (let attempt = 0; attempt < 50 && !placed; attempt++) {
-      const x = (Math.random() - 0.5) * 90;
-      const z = (Math.random() - 0.5) * 90;
-
-      const inBuilding = buildings.some(b => {
-        const p = b.geometry.parameters;
-        return Math.abs(x - b.position.x) < p.width / 2 + 1 &&
-               Math.abs(z - b.position.z) < p.depth / 2 + 1;
-      });
-
-      if (!isOnRoad(x, z, 1) && !inBuilding) {
-        tree.position.set(x, 0, z);
-        city.add(tree);
-        placed = true;
-      }
-    }
-  }
-
-  // Mouse camera control
-  let targetX = 0;
-  let targetY = 0;
-  let currentX = 0;
-  let currentY = 0;
-  let zoom = 1;
-  let rotating = true;
-  let paused = false;
-  let angle = 0;
-
-  canvas.addEventListener("pointermove", e => {
-    targetX = (e.clientX / innerWidth - 0.5) * 0.45;
-    targetY = (e.clientY / innerHeight - 0.5) * 0.2;
-  });
-
-  // FIX 2: the HUD buttons and the counter are guarded as well.
-  const rotateBtn = document.getElementById("rotateBtn");
-  const zoomBtn = document.getElementById("zoomBtn");
-  const pauseBtn = document.getElementById("pauseBtn");
-  const resetBtn = document.getElementById("resetBtn");
-  const objectsLabel = document.getElementById("objects");
-
-  if (rotateBtn) rotateBtn.onclick = () => {
-    rotating = !rotating;
-    rotateBtn.textContent =
-      rotating ? "◉ AUTO ROTATE: ON" : "◉ AUTO ROTATE: OFF";
-  };
-
-  if (zoomBtn) zoomBtn.onclick = () => {
-    zoom = zoom === 1 ? 1.25 : zoom === 1.25 ? 1.5 : 1;
-  };
-
-  if (pauseBtn) pauseBtn.onclick = () => {
-    paused = !paused;
-    pauseBtn.textContent =
-      paused ? "▶ RESUME SIMULATION" : "Ⅱ PAUSE SIMULATION";
-  };
-
-  if (resetBtn) resetBtn.onclick = () => {
-    angle = 0;
-    zoom = 1;
-    targetX = 0;
-    targetY = 0;
-  };
-
-  // FIX 10: all motion is scaled by the real frame time, so it looks the same at any refresh rate.
-  const clock = new THREE.Clock();
-  const rotationSpeed = 0.0008 * 60; // rad per second: the old value was 0.0008 per frame at 60 fps
-  const smoothing = dt => 1 - Math.pow(1 - 0.025, dt * 60);
-
-  function animate() {
-    requestAnimationFrame(animate);
-
-    // Ignore huge gaps (tab in the background) so nothing jumps when the page comes back.
-    const dt = Math.min(clock.getDelta(), 0.1);
-
-    currentX += (targetX - currentX) * smoothing(dt);
-    currentY += (targetY - currentY) * smoothing(dt);
-
-    if (!paused) {
-      if (rotating) angle += rotationSpeed * dt;
-
-      cars.forEach(car => {
-        car.userData.offset = (car.userData.offset + car.userData.speed * dt) % 110;
-
-        car.position.set(
-          car.userData.lane,
-          0,
-          car.userData.dir > 0 ? car.userData.offset - 55 : 55 - car.userData.offset
-        );
-      });
-    }
-
-    const radius = 70 / zoom;
-
-    camera.position.set(
-      Math.sin(angle + currentX) * radius,
-      43 + currentY * 20,
-      Math.cos(angle + currentX) * radius
-    );
-
-    camera.lookAt(0, 5, 0);
-
-    renderer.render(scene, camera);
-  }
-
-  animate();
-
-  // FIX 13: the count never changes, so it is written once instead of on every frame.
-  if (objectsLabel) objectsLabel.textContent = buildings.length + cars.length;
-
-  window.addEventListener("resize", () => {
-    camera.aspect = innerWidth / innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(innerWidth, innerHeight);
-  });
-}
-
-startCity();
+(() => {
+ const canvas=document.getElementById('scene');
+ if(window.THREE){
+  const scene=new THREE.Scene(); scene.fog=new THREE.FogExp2(0x080b12,.035);
+  const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,100);camera.position.z=17;
+  const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
+  const group=new THREE.Group();scene.add(group);
+  const geo=new THREE.IcosahedronGeometry(.7,1);
+  for(let i=0;i<32;i++){const mat=new THREE.MeshStandardMaterial({color:i%3===0?0x69e4ff:i%3===1?0x8c83ff:0x60758f,metalness:.75,roughness:.24,wireframe:i%4===0,transparent:true,opacity:.65});const m=new THREE.Mesh(geo,mat);m.position.set((Math.random()-.5)*28,(Math.random()-.5)*18,(Math.random()-.5)*14-3);m.scale.setScalar(.25+Math.random()*.65);m.userData={speed:.001+Math.random()*.004,phase:Math.random()*6};group.add(m);}
+  scene.add(new THREE.AmbientLight(0x9dbdff,1.1));const light=new THREE.PointLight(0x69e4ff,28,40);light.position.set(4,5,8);scene.add(light);const light2=new THREE.PointLight(0x806cff,18,35);light2.position.set(-7,-4,3);scene.add(light2);
+  let mx=0,my=0,tx=0,ty=0;addEventListener('pointermove',e=>{tx=(e.clientX/innerWidth-.5)*.7;ty=(e.clientY/innerHeight-.5)*.5;});
+  function animate(t){requestAnimationFrame(animate);mx+=(tx-mx)*.035;my+=(ty-my)*.035;group.rotation.y=mx+Math.sin(t*.00015)*.08;group.rotation.x=my;group.children.forEach((m,i)=>{m.rotation.x+=m.userData.speed;m.rotation.y+=m.userData.speed*1.3;m.position.y+=Math.sin(t*.0005+m.userData.phase)*.0018;});renderer.render(scene,camera);}animate(0);
+  addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+ }
+ const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}}),{threshold:.12});document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+ const glow=document.getElementById('glow');addEventListener('pointermove',e=>{glow.style.left=e.clientX+'px';glow.style.top=e.clientY+'px'});
+ const visual=document.getElementById('visual');visual.addEventListener('pointermove',e=>{const r=visual.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;visual.style.transform=`perspective(1000px) rotateY(${x*8}deg) rotateX(${-y*8}deg)`});visual.addEventListener('pointerleave',()=>visual.style.transform='');
+})();
 </script>
 </body>
-</html>
+</html>'''
+path = Path("/mnt/data/devendra-premium-3d-portfolio.html")
+path.write_text(html, encoding="utf-8")
+print(f"Created: {path} ({path.stat().st_size:,} bytes)")
